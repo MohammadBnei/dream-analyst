@@ -320,3 +320,140 @@ P3 gains a third candidate role inside an existing question; both are recorded a
 those documents and decided in neither.
 
 **Closes.** Whether the interpretation regime has a baseline. Supersedes nothing.
+
+---
+
+## 2026-11-06 · D17 — The research phase ends; the build plan begins
+
+**Decided.** Enki ended the research phase directly, in the interviews of 2026-11-06, with none of
+the four phase-end checks recorded as met. Further work runs from `v2_research/plan.md`.
+
+**Supersedes.** D1 (research, no implementation plans). D10's end condition and its handover as a
+separate vision document. D15's "the phase ends on §8's four checks". The phase-end rule in §8 of the
+dreamer-research skill, which this entry overrides without editing that file.
+
+**Kept.** The outputs those rules demanded become the first milestones: the judged scenario, the
+end-to-end traces and the walking skeleton are all M0 work. This log stays append-only.
+
+**Why.** Enki's call. The research had stopped moving after 2026-09-22 (a guess at the motive, not a
+stated reason), and the plan turns its open items into spikes and milestones.
+
+**Cost accepted.** Decisions on P2 and P3 were taken without the corpus test or a feel scenario.
+Several are one-way doors. The corpus still has not been reached, and D4's second premise is honoured
+only from M0 onward.
+
+**Closes.** Whether research continues as a phase.
+
+---
+
+## 2026-11-06 · D18 — What v2 is
+
+**Decided.** A clean rewrite in a new repo, with all three regimes, staged by regime through private
+alpha and closed beta to a public launch for all French speakers. Solo with agents, no deadline.
+Subscription with a free tier. Jungian lens only for new readings. Age 15+. All sexual imagery banned,
+checked before generation. V1 stays live until each user opts in and migrates, and sunsets 90 days
+after public launch.
+
+**Decided, the tests.** Narration: one named judged scenario. Interpretation: a noyau refused without
+regret, and at least one reading that moves the founder, on a named dream. Exploration: every finding
+shows its dreams and base rate, and survives checking or refusal. Closed beta and public open on
+Enki's judgment alone. These fill the owed tests of D11.
+
+**Why.** Enki's choices, with doubt review folded in. The imagery ban covers all sexual content
+because prose rarely states an age, so a ban on minors alone cannot be enforced.
+
+**Rejected.** In-place evolution of V1; narration-only release; credits; several lenses; client-side
+encryption; local-first storage; import without opt-in.
+
+**Cost accepted.** The largest scope on offer. The interpretation test rests on one person's feeling,
+which §1 of the skill warned about. The exploration test cannot be judged as written. Import without
+opt-in was rejected because V1 has no consent text, so other users may not all move.
+
+**Closes.** The product scope of v2. Scopes D14's feel test to the narration gate.
+
+---
+
+## 2026-11-06 · D19 — The v2 architecture
+
+**Decided.** Postgres rows plus typed operations, with no replay promise. Explicit send. On-device
+STT with a local outbox. RLM in every regime through one write API, with a ~15s p95 budget and no
+fallback. wazero + CPython WASI as the sandbox. Flutter for phones and a separate SvelteKit reader.
+Go server. Operation stream by per-user cursor. Hidden budgets with quiet degrade. Computed findings
+with durable reactions; refusals count per anchor and symbol, the agent stops after two, the dreamer
+can still ask. French FTS plus symbols. Own cluster throughout. An owned LLM gateway forwarding to
+commercial models under zero-retention terms. Launch without Vu if no image provider qualifies.
+
+Full table with rejected options: `plan.md` §2.
+
+**Rule changes.** Rule 1 stands as explicit send, so slide 4a's cut on silence is void. Rule 8 yields
+to erasure. Rule 3 runs without Vu if no route qualifies. P3's "hypothesis" on RLM becomes a decision
+subject to spike S1.
+
+**Reconciles.** The tension recorded in P2 and intersections: the deck's final refusal against
+non-final refusal. The agent stops; the dreamer does not.
+
+**Cost accepted.** Four runtimes for one person. wazero + CPython is the least proven option and no
+fallback exists, so S1 returns to Enki on failure rather than switching silently. Public sensitive
+data sits on home infrastructure. A self-hosted gateway does not itself give zero retention; vendors
+still receive dreams.
+
+**Closes.** The named-but-undecided topics of P2, subject to M1.
+
+---
+
+## 2026-11-06 · D20 — Crisis content: disclaimer only
+
+**Decided.** v2 shows a static disclaimer. No crisis detection and no help link. Enki was asked twice,
+with a no-cost help link offered, and chose disclaimer only. Age stays 15+ with no country logic,
+because Enki holds that a journal and LLM app should face no stricter terms than comparable apps.
+
+**Why.** Enki's position on what the product is: a journal and an LLM, not a care service.
+
+**Cost accepted.** A user in crisis gets no help from the app. App review may object. Some countries
+may require a higher age, and vendors may set their own terms; legal points are unverified and go to
+the M0 review. Claude advised a help link and records that here.
+
+**Closes.** The safety position, until legal review or a store decision reopens it.
+
+---
+
+## 2026-11-06 · D21 — Disposition of every open item
+
+**Decided.** Per D12, each open item in the plane documents is disposed of here. *Retired* means
+answered by D17–D20. *Accepted* means a known cost is kept. *Deferred* names the build milestone.
+
+**P1 · carried.** Exploration undesigned: deferred, M7. Two missing first tests: retired, D18, with
+exploration's deferred to M7 for sharpening. Transitions between regimes: deferred, M3 and M5. Wake-up
+moment: deferred, M3. Placeholder counts: deferred, M0. Feel of the assembled screen: deferred, M3
+gate.
+
+**P1 · deck lines.** Trajectoire: retired, it exists. Lentille: retired, named, Jungian. Refuse by
+reformulating: deferred, M5. Rereading a synthèse a month later: deferred, M5. Fate of a refused
+lecture: retired, D19. Noyau length, « ça me touche » with silence, an entirely refused dream, who
+reformulates the single reprise: deferred, M5.
+
+**P1 · deck against itself.** Sept objets versus eight; trois réceptions versus four; two reception
+vocabularies; noyau or hypothèse; rule B widening déduit; the twenty-one proposed terms: all deferred,
+M5, decided before that milestone's build, by Enki's choice.
+
+**P2.** V1 data shape: deferred, M0. Cost of « nothing is lost »: retired, D19. Narration write path:
+retired, D19. Historique versus event log: retired, D19, as typed operations. Finding stored or
+computed: retired, D19. One-to-many attachment: retired, D19. Cost of exploration and interpretation,
+and of inter-dream counts: deferred, M8. Synthèse write path: deferred, M5. Lexique identity: accepted,
+V1's matcher discipline carries over. Trajectoire stored or computed: deferred, M5. Refusal history:
+retired, D19.
+
+**P3.** Recursion depth; what the variable is; the write path; sandbox and failure modes: deferred,
+M1, spike S1. One animal or several: retired, D19, one RLM with one write API. The corpus query from
+the trajectoire: deferred, M5.
+
+**Intersections.** Finding as object or fil: retired, D19, one anchor shape, distinct provenance.
+Fast and confident agent, corpus poisoning, refusal training toward resonance: deferred, M7. Durable
+row: retired, D19, the reaction. P2×P3 dream as variable: deferred, M1. Latency tension: accepted,
+D19. The centre stays unnamed; the reactions ledger remains a flagged candidate.
+
+**Cost accepted.** Most deferrals land in M5 and M7, which is where the undesigned work actually is.
+The plane documents are not rewritten by this entry and now describe the state on 2026-09-22;
+`plan.md` is the current statement. A rewrite remains open if they are to stay live.
+
+**Closes.** D12's obligation for the end of the phase.
