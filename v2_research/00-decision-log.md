@@ -457,3 +457,54 @@ The plane documents are not rewritten by this entry and now describe the state o
 `plan.md` is the current statement. A rewrite remains open if they are to stay live.
 
 **Closes.** D12's obligation for the end of the phase.
+
+---
+
+## 2026-11-07 · D22 — Components and how they communicate
+
+**Decided.** Enki chose each part in a second architecture interview. `plan.md` §2 holds the detail.
+
+- **Topology.** A Go modular monolith in one pod. Agent jobs run as child processes with limits.
+- **Contract.** Connect RPC and protobuf in `proto/`, generating Go, Dart and TypeScript. Operation
+  types are a versioned `oneof`, and `buf breaking` gates CI.
+- **Push down.** A server stream from the client's cursor, woken by Postgres LISTEN/NOTIFY. A phone
+  in the background gets an empty APNs/FCM ping. The reader relays the stream as SSE.
+- **Agent seam.** Python calls host functions `llm()`, `query()` and `log()` and returns proposals.
+  Go validates them and commits through the same `domain.Apply` as clients. Agent code is baked into
+  the image.
+- **Gateway.** Its own Go service in its own repo, deployed as a cluster platform app through
+  infra-bootstrap. It offers an OpenAI-compatible surface and a Connect admin API. Budgets sit in two
+  layers: product caps in dreamer, per-app and global hard caps in the gateway.
+- **Reader.** A SvelteKit BFF that calls Go server-side. The browser holds only a cookie.
+- **Identity.** authentik OIDC, on the pattern of Wird's ADR-0050 in infra-bootstrap. Enki's choice
+  over the recommended own auth in Go.
+- **Client store.** drift on SQLCipher. **Telemetry.** OpenTelemetry to the cluster Grafana stack.
+  **Delivery.** Local compose, per-PR previews on fixtures, ArgoCD to prod. **Repo.** One new
+  monorepo.
+
+**Folded.** Two single-model doubt cycles ran on the wiring; cross-model was offered and skipped.
+Cycle 1 found 15 issues and cycle 2 found 12. All but one were fixed in the plan. The main fixes:
+- V1 import proves ownership of the V1 account.
+- Tokens are pinned to Dreamer's issuers and audiences.
+- `query()` reads only the slice.
+- Job leases are fenced, and a job is marked done in the same transaction as its proposals.
+- Jobs coalesce per dream, with per-beat base versions.
+- Each job has an allowance inside `llm()`.
+- Tombstones are operations applied even by an outdated app, and back a permanent table.
+- A device wipe marker survives account erasure.
+- Erasure runs in a fixed order across dreamer, gateway and authentik.
+- The ledger lives outside backups.
+- Streams close at token expiry.
+- There is a degrade ladder that releases a paid entitlement.
+
+**Cost accepted.**
+- Cloudflare terminates TLS and sees dream text, so the consent text must name it.
+- authentik becomes the public login, sharing a directory with cluster operators. An outage blocks
+  login but not capture.
+- A deploy interrupts jobs, and CPython shares CPU with the API.
+- The gateway is a second deployable outside the repo, with a ledger to reconcile against dreamer's.
+- Cycle 2 still found substantive issues, so a third cycle may find more. The new fixtures in plan §5
+  are where those issues should surface.
+- Claude proposed the 300ms echo target, and it is not yet tested.
+
+**Closes.** The seams that D19 left open: how the parts are cut and how they talk.
