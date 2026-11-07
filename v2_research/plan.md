@@ -149,7 +149,8 @@ doubt cycles (folded).
 - One child process per job: wazero `WithMemoryLimitPages`, `RLIMIT_CPU`, high `oom_score_adj`, and
   a wall-clock deadline enforced by SIGKILL from the parent. Host buffers are byte-capped. A shared
   on-disk compilation cache keeps `python.wasm` from compiling per job. Jobs per pod are capped.
-- Host functions: `llm()` forwards to the gateway, byte-capped per call, against a per-job allowance
+- Host functions are JSON lines over the guest's stdin and stdout: stock CPython WASI cannot import
+  custom wasm functions (S1, 2026-11-07). `llm()` forwards to the gateway, byte-capped per call, against a per-job allowance
   reserved before the call and settled after. `query()` reads only the preloaded slice, never SQL.
   `log()` writes the trace.
 - On SIGTERM the pod stops claiming, lets running jobs finish within the grace period, and releases
@@ -319,6 +320,10 @@ Each spike answers one question with a number. All are throwaway code.
 | S2 STT | Is on-device French usable half asleep, on mid-range iOS and Android? | Accuracy on real dictation, acceptable model size | Owner decides: larger model, or server STT when online |
 | S3 Sync | Do outbox and cursor survive kills, offline erasure, delayed commits, job coalescing and a cursor older than retention? | Fixtures below all pass | Fix before M2 |
 | S4 Gateway | Can the platform gateway enforce two budget layers, stream, and erase a subject? | Budgets hold under concurrent load; `EraseSubject` leaves no row | Adjust scope |
+
+**S1 first run (2026-11-07, synthetic fixtures, macOS):** p95 14.07s with no headroom, all 24 jobs
+correct, containment probes held, start-up 1s with the compile cache. Still open: the corpus, Linux
+memory behaviour, the 7am load. Results in `dreamer-v2/spikes/s1-rlm/README.md`.
 
 **S1 is the main risk.** One write-up reports RLM sub-calls running synchronously, so a 100-chunk scan
 costs about 100 times one chunk. CPython WASI builds also have reduced stack and recursion limits.
