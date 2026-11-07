@@ -1,6 +1,6 @@
 # Dreamer v2 — build plan
 
-Living document. Last rewrite: 2026-11-06. Decisions behind it: D17–D21 in `00-decision-log.md`.
+Living document. Last rewrite: 2026-11-07. Decisions behind it: D17–D22 in `00-decision-log.md`.
 
 The plan runs from today's V1 to a public v2: a clean rewrite covering narration, interpretation and
 exploration, built solo with coding agents, with no deadline. Milestones are ordered by what proves
@@ -37,28 +37,31 @@ encryption, therapy or diagnosis claims, crisis detection.
 ## 2. System shape
 
 ```
-  PHONE (Flutter)                          HOME CLUSTER
-  ┌──────────────────────────┐             ┌──────────────────────────────────────────┐
-  │ on-device French STT     │             │ Go API                                   │
-  │ input zone, autosaved    │  outbox     │  ├─ idempotent writes                    │
-  │ encrypted local store    │ ──────────► │  ├─ one diff + operation API             │
-  │ outbox + idempotency     │             │  └─ operation stream, per-user cursor    │
-  │ local dream copy         │ ◄────────── │                                          │
-  └──────────────────────────┘  operations │ Postgres                                 │
-                                           │  ├─ rows + typed operations              │
-  DESKTOP (SvelteKit reader)               │  ├─ job queue, tombstones, erasure ledger│
-  ┌──────────────────────────┐             │  └─ French FTS + symbol counts           │
-  │ read récit, synthèse,    │ ◄─────────► │                                          │
-  │ trajectoire; sort lectures│            │ Go workers ─ spawn per job               │
-  └──────────────────────────┘             │  └─ OS process, memory limit             │
-                                           │     └─ wazero + CPython WASI + one       │
-                                           │        user's data, no network           │
-                                           │                                          │
-                                           │ LLM gateway: routing, budgets, audit     │
-                                           └───────────────┬──────────────────────────┘
-                                                           │ zero-retention terms
-                                                           ▼
-                                              commercial models, image provider
+ PHONE (Flutter)                                        authentik (cluster IdP)
+ ┌────────────────────────────┐   OIDC, public + PKCE   ▲            ▲  OIDC, confidential
+ │ on-device French STT       │ ─────────────────────── ┘            │
+ │ draft row, every partial   │                          DESKTOP     │
+ │ drift on SQLCipher         │                          ┌───────────┴──────────────┐
+ │ outbox + idempotency keys  │                          │ SvelteKit BFF (SSR)      │
+ │ dream mirror + cursor      │                          │ cookie only in browser   │
+ └─────┬───────────▲──────────┘                          └──────┬─────────▲─────────┘
+       │ Push      │ Stream(cursor, op version)                 │ Connect │ Stream→SSE
+       │ (Connect, │ APNs/FCM empty ping when asleep            │         │
+       ▼  bearer)  │                                            ▼         │
+ ┌────────────────────── dreamer pod: Go modular monolith ────────────────────────────┐
+ │ Connect API ── domain.Apply: rows + operation(seq) + job, one tx ── NOTIFY          │
+ │ stream hub ◄── dedicated LISTEN connection                                          │
+ │ job runner ── SKIP LOCKED, fenced lease ── child process per job                    │
+ │                   wazero + CPython WASI, one user's slice read-only, no network     │
+ │                   host fns: llm()  query()  log()  →  proposals  →  domain.Apply     │
+ └───────────┬───────────────────────────────────────────────────────┬────────────────┘
+             │                                                       │ OpenAI-compatible HTTP
+             ▼                                                       ▼ + Connect admin API
+        Postgres                                          LLM gateway (platform app,
+   rows, operations, jobs,                                own repo, ledger + audit)
+   tombstones, FTS, symbols                                          │ zero-retention terms
+   erasure ledger: outside backups                                   ▼
+                                                        commercial models, image provider
 ```
 
 ### Decisions
@@ -73,11 +76,129 @@ encryption, therapy or diagnosis claims, crisis detection.
 | Clients | Flutter for phones; separate SvelteKit reader for desktop | Flutter web: weaker prose. Native: two apps | One-way |
 | Server | Go + Postgres | TypeScript, Python | One-way |
 | Sync | Outbox up, operation stream down, per-user cursor | Redis pub/sub, polling | Two-way |
-| Spend | Hidden per-user and global budgets; quiet degrade | Dream counts, global cap only | Two-way |
+| Topology | Go modular monolith in one pod; jobs as child processes | One binary with roles: extra pods. Separate services: contracts and ops for one person | Two-way |
+| Contract | Connect RPC + protobuf in `proto/`; generated Go, Dart, TS; `buf breaking` in CI | REST/OpenAPI: weak unions and streaming. GraphQL: heavy Go server, diff API still needed | One-way |
+| Push down | Server stream from cursor; LISTEN/NOTIFY to the hub; empty APNs/FCM ping when asleep; reader relays as SSE | WebSocket: hand-rolled framing. Pull only: lag eats the 15s | Two-way |
+| Agent seam | Host functions `llm()`, `query()`, `log()`; Python returns proposals; Go commits through `domain.Apply` | Sandbox calls the API: network and token inside. Tool-call writes: splits the agent | One-way |
+| Agent code | Python and `python.wasm` baked into the image; `agent_version` on every job | Loaded from DB: untested code reaches users. Model-written only: unpredictable latency | Two-way |
+| Gateway | Own Go service, own repo, cluster platform app; OpenAI-compatible surface plus Connect admin API | Package in the monolith, LiteLLM, monorepo | Two-way |
+| Reader | SvelteKit BFF calls Go server-side; browser holds a cookie | Browser to Go: token in JS. Reader reads Postgres: second data model | Two-way |
+| Identity | authentik OIDC, Wird pattern (ADR-0050) | Own auth in Go, V1 JWT | One-way |
+| Client store | drift on SQLCipher; apply operation and advance cursor in one local tx | Isar/ObjectBox, files | Two-way |
+| Telemetry | OpenTelemetry to the cluster Grafana stack, ids only | Logs only, vendor APM | Two-way |
+| Delivery | Local compose, per-PR previews on fixtures, ArgoCD to prod, TestFlight and Play internal | Staging, prod with flags | Two-way |
+| Repo | One new monorepo: `proto/ server/ app/ reader/ agent/ helm/` | Repo per part, inside V1 repo | Two-way |
+| Spend | Two layers: product caps in dreamer, per-app and global hard caps in the gateway; quiet degrade | Gateway only, dreamer only | Two-way |
 | Findings | Computed snapshots with evidence; the reaction is the durable row | Stored with matcher, final refusal | One-way |
 | Retrieval | French FTS plus symbol rows; pgvector when an evaluation shows a miss | pgvector now, vector DB | Two-way |
 | Hosting | Own cluster throughout | EU cloud, cloud later | Two-way |
 | Models | Owned gateway forwarding to commercial models under zero-retention terms | Self-hosted models, hybrid | Two-way |
+
+### Components and communication
+
+Decided in the 2026-11-07 architecture interview. The mechanisms under each flow were added by two
+doubt cycles (folded).
+
+**One beat, end to end:**
+
+```
+ app    STT partial ─► draft row (local, every partial)
+ app    tap send ─► outbox item + idempotency key ─► Push
+ API    tx: beat row + operation seq 41 (carries the key) + job upsert ; NOTIFY
+ app    ◄── Stream op 41: raw beat, matched to its outbox row by key
+ job    claim, fenced lease ─ load slice at claimed version ─ child process
+ child  Python ─ llm() ─► gateway ─► model ; returns proposals
+ job    tx: validate base version, classify additive, Apply op 42, mark job done
+ app    ◄── Stream op 42: the diff, ≤15s p95
+```
+
+**Up.**
+- The input zone writes a local draft row on every STT partial and restores it on launch. The outbox
+  starts at send; the draft covers everything before it.
+- `Push` dedupes on `(user_id, idempotency_key)`. Dedupe keys live at least as long as the oldest
+  outbox item accepted; older items are rejected.
+- `Push` rejects items for a tombstoned dream (`erased`) or an erased user.
+
+**Commit.**
+- `domain.Apply` is the only write path, for clients and agents. One transaction writes rows, the
+  operation with its per-user sequence, and any job, then sends `NOTIFY(user_id, seq)`.
+- `domain.Apply` rejects any write to a tombstoned dream.
+- Jobs coalesce: at most one pending job per dream and kind, by partial unique index. A new beat
+  updates the pending job (`WHERE status = 'pending'`) and inserts a new one if that touches no row,
+  so a beat never lands on a job already running.
+
+**Down.**
+- `Stream(cursor, client_op_version)` is a Connect server stream. The hub holds a dedicated LISTEN
+  connection, not through pgbouncer, and re-selects `seq > cursor` for every stream after any
+  reconnect. Heartbeats run under Cloudflare's idle cut-off (about 100s, unverified).
+- A stream closes at the token's `exp`, and on user disable or erasure. The client re-authenticates
+  and resumes from its cursor.
+- An app that meets an operation version above its own gets `must_upgrade`. It keeps capturing into
+  the outbox and stops applying, except for tombstones.
+- Operations are kept for a retention window. A cursor older than the window gets a snapshot taken
+  at a known sequence in one REPEATABLE READ transaction. Every snapshot lists tombstoned dream ids.
+- A phone in the background gets an empty APNs/FCM ping, wakes and pulls from its cursor.
+- The reader's BFF opens `Stream` for the session user and relays it as SSE.
+
+**Agent jobs.**
+- Postgres queue with `FOR UPDATE SKIP LOCKED`. The lease carries a generation number that the
+  commit checks; the job's done mark commits with its proposals, so a re-run of a done job does
+  nothing.
+- Fair queue per user; narration jobs come first. Narration slices are size-capped.
+- Base versions are per beat, so a diff on beat N survives the dreamer sending beat N+1.
+- One child process per job: wazero `WithMemoryLimitPages`, `RLIMIT_CPU`, high `oom_score_adj`, and
+  a wall-clock deadline enforced by SIGKILL from the parent. Host buffers are byte-capped. A shared
+  on-disk compilation cache keeps `python.wasm` from compiling per job. Jobs per pod are capped.
+- Host functions: `llm()` forwards to the gateway, byte-capped per call, against a per-job allowance
+  reserved before the call and settled after. `query()` reads only the preloaded slice, never SQL.
+  `log()` writes the trace.
+- On SIGTERM the pod stops claiming, lets running jobs finish within the grace period, and releases
+  the rest explicitly.
+- An agent job runs only if the user's current consent version allows it.
+
+**Degrade.** Any budget or gateway refusal walks one ladder: smaller model, then smaller step
+budget, then skip with a quiet marker. Requeue uses backoff and a cap. A paid run that does not
+complete in full releases its entitlement, as V1's analysis token does.
+
+**Gateway.**
+- OpenAI-compatible `/v1/chat/completions` with SSE, plus a Connect admin API for budgets and
+  `EraseSubject`. Required headers: `X-Ukubi-App`, `X-Ukubi-Subject` (opaque, never the OIDC
+  `sub`), `X-Ukubi-Task`, `X-Ukubi-Job`.
+- Dreamer holds product caps per user, tier and regime. The gateway holds per-app and global hard
+  caps. Both refusals look the same to a job.
+- Audit rows hold ids and token counts only. Providers are bound to zero retention and no training.
+
+**Identity.** Follows Wird's ADR-0050 in infra-bootstrap.
+- Flutter is a public client: PKCE S256 enforced by policy, one `https` redirect claimed by App
+  Links and Universal Links, `offline_access`, an explicit `refresh_token_threshold`.
+- The reader BFF is a confidential client.
+- Go validates access tokens by JWKS and accepts only the issuers and audiences of the two Dreamer
+  providers. It mints nothing. Users are keyed by `sub`.
+- Self-service enrollment with email verification into a `dreamer-users` group. Before public
+  launch: captcha, rate limit, a French per-domain brand, and the 15+ statement in the prompt.
+- Per-PR previews use a separate dev client.
+- V1 import proves ownership of the V1 account by a V1 login or a code sent to the V1 address. The
+  IdP's verified email is not trusted for this, because a user can change it.
+
+**Erasure, across stores.**
+- Order: fence the user's jobs and wait for children to exit, then erase dreamer data, then call the
+  gateway's `EraseSubject`, then delete the authentik user. The subject mapping goes last, after the
+  gateway confirms.
+- A tombstone is an operation that every client applies, even under `must_upgrade`. A permanent
+  `tombstone` table backs the `Push` check after operations are pruned.
+- Account erasure keeps a wipe marker keyed only by a hash of the device id and device secret. An
+  app whose refresh fails asks `DeviceStatus` and wipes its local store on `wipe`.
+- The erasure ledger lives outside the backup set. The restore runbook replays it on every store,
+  gateway and authentik included, and re-asserts authentik's `core_default_app_access=false`.
+
+**Stores and retention.** Each needs encryption at rest and a stated retention before M2 ends:
+Postgres and its backups, the gateway database, agent traces (model-written Python and LLM I/O,
+which hold dream text), the child's slice on temporary disk, and the phone's SQLCipher store.
+Telemetry holds ids only.
+
+**Service levels.** Raw beat echoed p95 ≤ 300ms, measured on the device. Beat to diff p95 ≤ 15s.
+One beat is one OpenTelemetry trace across API, job, child and gateway.
+
 
 ### Mechanisms the doubt review added (folded)
 
@@ -194,10 +315,10 @@ Each spike answers one question with a number. All are throwaway code.
 
 | Spike | Question | Pass | On failure |
 | --- | --- | --- | --- |
-| S1 RLM | Does RLM in wazero + CPython classify a chunk on real dreams, with a hang and OOM contained? | ≤15s p95, correct on a labelled sample | Owner decides: sandbox, fallback, or budget. No silent switch |
+| S1 RLM | Does RLM in wazero + CPython classify a chunk on real dreams, with a hang and OOM contained, cold start cached, and no OOM reaching the API process? | ≤15s p95, correct on a labelled sample | Owner decides: sandbox, fallback, or budget. No silent switch |
 | S2 STT | Is on-device French usable half asleep, on mid-range iOS and Android? | Accuracy on real dictation, acceptable model size | Owner decides: larger model, or server STT when online |
-| S3 Sync | Do outbox and cursor survive kills, offline erasure and delayed commits? | Fixtures below all pass | Fix before M2 |
-| S4 Gateway | Can a small Go gateway enforce budgets and stream? | Budgets hold under concurrent load | Adjust scope |
+| S3 Sync | Do outbox and cursor survive kills, offline erasure, delayed commits, job coalescing and a cursor older than retention? | Fixtures below all pass | Fix before M2 |
+| S4 Gateway | Can the platform gateway enforce two budget layers, stream, and erase a subject? | Budgets hold under concurrent load; `EraseSubject` leaves no row | Adjust scope |
 
 **S1 is the main risk.** One write-up reports RLM sub-calls running synchronously, so a 100-chunk scan
 costs about 100 times one chunk. CPython WASI builds also have reduced stack and recursion limits.
@@ -210,8 +331,11 @@ Both are unverified here. S1 also runs a 7am load replay, because dreamers wake 
 The thinnest thing that crosses every boundary, on real infrastructure.
 
 - [ ] New repo, CI, image build and deploy to the cluster; Postgres backups running off-site.
-- [ ] One schema generates Go, Dart and TypeScript types.
-- [ ] Auth and device registration.
+- [ ] `proto/` generates Go, Dart and TypeScript with `buf`; `buf breaking` gates CI.
+- [ ] authentik clients by blueprint, JWKS validation with issuer and audience pinned, device
+      registration with device secret.
+- [ ] Gateway platform app deployed through infra-bootstrap, with a stub provider for previews.
+- [ ] Each store's encryption at rest and retention written down.
 - [ ] Flutter: speak, see text in the input zone, send, see a raw beat, offline included.
 - [ ] Go API: idempotent write, operation row, stream to the client.
 - [ ] One job: RLM attaches one symbol through the diff API.
@@ -334,6 +458,21 @@ These encode failures the review found. Each must exist before its feature ships
 | Generated code sends the whole corpus to a sub-call | Byte cap stops it |
 | Hung or OOM sandbox | Job fails; API unaffected |
 | Sexual-content fixtures on Vu | Nothing generated |
+| App killed overnight with text in the input zone, never sent | Draft restored on launch |
+| Phone offline past op retention while a dream is erased | Snapshot carries the tombstone; dream gone |
+| Old app under `must_upgrade` while a dream is erased | Tombstone still applied |
+| Account erased while a phone is offline | `DeviceStatus` answers `wipe`; local store deleted |
+| Erasure while a job is mid-`llm()` | No write lands; no gateway row survives |
+| Job killed after commit, then re-run | No duplicate proposals |
+| Lease expires during a slow model call | Late worker's commit fails |
+| Twelve offline beats sync at once | One job runs; diffs on earlier beats survive later ones |
+| Beat sent while its dream's job is being claimed | Beat processed by a new job |
+| Generated code loops on `llm()` | Per-job allowance stops it before spend |
+| Child blocks in a host call | Wall-clock deadline kills it |
+| Token from another authentik app | Rejected |
+| V1 import after changing authentik email to someone else's | Import refused |
+| Token expires or user disabled during an open stream | Stream closes |
+| Restore gateway and authentik databases | Ledger re-erases; app access flag re-asserted |
 
 ---
 
@@ -347,15 +486,20 @@ These encode failures the review found. Each must exist before its feature ships
 | Four runtimes, solo, no deadline | Nothing forces scope cuts | Accepted |
 | Subjective gates | Launch can be blocked or rushed by mood | Accepted |
 | Exploration before design | Its test cannot be judged yet | M7 |
+| Cloudflare terminates TLS | A third party sees dream text in clear; named as a subprocessor in consent | Accepted, D22 |
+| authentik is the public login | An IdP outage blocks login, not capture; its directory is shared with cluster operators | Accepted, D22 |
+| One pod | A deploy interrupts jobs, which drain or re-run; CPython shares CPU with the API | Accepted, D22 |
 
 **Still unverified, and able to change the plan:** zero-retention availability, especially for images;
 flagged-content retention under such terms; single-key enforcement risk; all legal points; RLM
-latency; on-device French STT quality; that the corpus is in V1 production.
+latency; on-device French STT quality; that the corpus is in V1 production; Cloudflare's idle cut-off
+on streams; whether authentik re-verifies an email change; per-domain brands in authentik.
 
 ---
 
 ## 7. First moves
 
-1. Authorize the read-only corpus dump.
-2. Name the judged scenario.
-3. Start S1. It carries the largest share of the plan's risk.
+1. Name the judged scenario.
+2. Start S1. It carries the largest share of the plan's risk.
+3. The corpus dump waits for the owner's go-ahead. No local copy exists (checked 2026-11-07), and
+   work proceeds without it until then.
