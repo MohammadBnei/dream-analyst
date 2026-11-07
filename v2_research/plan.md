@@ -71,7 +71,7 @@ encryption, therapy or diagnosis claims, crisis detection.
 | Dream store | Postgres rows plus one typed operation per change, same transaction. Rows are truth; no replay promise | Event log: event versioning, hard erasure. CRDT: agent diffs harder to review | One-way |
 | Voice loop | Explicit send, raw beat at once, agent result within ~15s p95 | Auto on silence: misheard text lands. End of session: loses the live document | Two-way |
 | Offline | On-device STT plus local outbox; agent runs after sync | Audio-only capture: no offline beats. Online only: lost dreams | One-way |
-| Agents | RLM in every regime, all writes through one API, no fallback | Three roles, one tiered agent | Two-way, S1 decides |
+| Agents | Narration: one direct model call. Interpretation and exploration: RLM in the REPL. All writes through one API (D23) | RLM everywhere (D19): twice the narration latency for the same accuracy. Three roles, one tiered agent | Two-way |
 | Sandbox | wazero + CPython WASI | gVisor, Firecracker, Starlark | Two-way, S1 decides |
 | Clients | Flutter for phones; separate SvelteKit reader for desktop | Flutter web: weaker prose. Native: two apps | One-way |
 | Server | Go + Postgres | TypeScript, Python | One-way |
@@ -145,6 +145,8 @@ doubt cycles (folded).
   commit checks; the job's done mark commits with its proposals, so a re-run of a done job does
   nothing.
 - Fair queue per user; narration jobs come first. Narration slices are size-capped.
+- Narration jobs make one direct model call and need no sandbox. Interpretation and exploration
+  jobs run the REPL in a child process, as below. Both return proposals to `domain.Apply`.
 - Base versions are per beat, so a diff on beat N survives the dreamer sending beat N+1.
 - One child process per job: wazero `WithMemoryLimitPages`, `RLIMIT_CPU`, high `oom_score_adj`, and
   a wall-clock deadline enforced by SIGKILL from the parent. Host buffers are byte-capped. A shared
@@ -321,9 +323,16 @@ Each spike answers one question with a number. All are throwaway code.
 | S3 Sync | Do outbox and cursor survive kills, offline erasure, delayed commits, job coalescing and a cursor older than retention? | Fixtures below all pass | Fix before M2 |
 | S4 Gateway | Can the platform gateway enforce two budget layers, stream, and erase a subject? | Budgets hold under concurrent load; `EraseSubject` leaves no row | Adjust scope |
 
-**S1 first run (2026-11-07, synthetic fixtures, macOS):** p95 14.07s with no headroom, all 24 jobs
-correct, containment probes held, start-up 1s with the compile cache. Still open: the corpus, Linux
-memory behaviour, the 7am load. Results in `dreamer-v2/spikes/s1-rlm/README.md`.
+**S1 so far (2026-11-07, synthetic fixtures, macOS; `dreamer-v2/spikes/s1-rlm/README.md`):**
+- Containment probes held; start-up is 1s with the compile cache and leaves the latency path with
+  a warm pool of one-job children.
+- Beats: one direct call beats the REPL, p95 1.45s against 2.85s with gemini-3.5-flash-lite, at
+  equal accuracy. Reasoning off matters more than model choice.
+- Corpus questions: the REPL wins at 400 dreams (0.74–0.75 against 0.44–0.63) and ties or loses at
+  100. It needs parallel sub-calls, a visible budget and a batching `classify` helper; without them
+  it lost to its own budget.
+- Still open: the corpus, Linux memory behaviour, the 7am load, a strong root model over a cheap
+  sub-model.
 
 **S1 is the main risk.** One write-up reports RLM sub-calls running synchronously, so a 100-chunk scan
 costs about 100 times one chunk. CPython WASI builds also have reduced stack and recursion limits.
@@ -343,7 +352,8 @@ The thinnest thing that crosses every boundary, on real infrastructure.
 - [ ] Each store's encryption at rest and retention written down.
 - [ ] Flutter: speak, see text in the input zone, send, see a raw beat, offline included.
 - [ ] Go API: idempotent write, operation row, stream to the client.
-- [ ] One job: RLM attaches one symbol through the diff API.
+- [ ] One narration job: a direct call attaches one symbol through the diff API.
+- [ ] One corpus job: the REPL answers one question in the sandbox.
 - [ ] Erase a dream on every surface, with tombstone.
 - [ ] Nocturne tokens ported to Flutter.
 
