@@ -508,3 +508,34 @@ Cycle 1 found 15 issues and cycle 2 found 12. All but one were fixed in the plan
 - Claude proposed the 300ms echo target, and it is not yet tested.
 
 **Closes.** The seams that D19 left open: how the parts are cut and how they talk.
+
+---
+
+## 2026-11-07 · D23 — Direct call for narration, REPL for the corpus
+
+**Decided.** Enki chose this after spike S1.
+- **Narration:** each beat is classified by one direct model call. No REPL and no sandbox.
+- **Interpretation and exploration:** these run RLM in the REPL, inside the wazero + CPython
+  sandbox.
+- **Unchanged from D19:** every write still goes through one API, `domain.Apply`.
+
+**Supersedes.** D19's "RLM in every regime, no fallback", for narration only.
+
+**Why.** The REPL gave no accuracy gain on single beats and cost twice the latency. Direct p95 was
+1.45s with gemini-3.5-flash-lite and 2.55s with haiku-5.5; the REPL took 2.85s and 5.71s.
+
+On corpus questions direct got worse as the corpus grew. At 400 dreams the REPL won with both
+models: 0.74 against 0.63 for haiku, 0.75 against 0.44 for flash-lite. At 100 dreams, direct tied or
+won. On the base-rate question the REPL scored 1.00 and direct with flash-lite scored 0.00.
+
+**Cost accepted.**
+- There are two agent mechanisms to build and test instead of one.
+- The REPL's corpus jobs take 7–33s p50 and up to 147k tokens. That is acceptable only where the
+  regime allows waiting.
+- The evidence is synthetic, templated French on macOS. Real dreams, Linux and the 7am load are
+  untested.
+- The REPL needed three fixes to compete: parallel sub-calls, a visible budget, and a batching
+  `classify` helper. They are now part of its design.
+
+**Closes.** S1's main question, whether RLM fits the narration budget. It does, but it is not worth
+it there.
