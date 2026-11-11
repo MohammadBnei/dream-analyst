@@ -1,6 +1,6 @@
 # Dreamer v2 — build plan
 
-Living document. Last rewrite: 2026-11-07. Decisions behind it: D17–D22 in `00-decision-log.md`.
+Living document. Last rewrite: 2026-11-11. Decisions behind it: D17–D24 in `00-decision-log.md`.
 
 The plan runs from today's V1 to a public v2: a clean rewrite covering narration, interpretation and
 exploration, built solo with coding agents, with no deadline. Milestones are ordered by what proves
@@ -71,7 +71,7 @@ encryption, therapy or diagnosis claims, crisis detection.
 | Dream store | Postgres rows plus one typed operation per change, same transaction. Rows are truth; no replay promise | Event log: event versioning, hard erasure. CRDT: agent diffs harder to review | One-way |
 | Voice loop | Explicit send, raw beat at once, agent result within ~15s p95 | Auto on silence: misheard text lands. End of session: loses the live document | Two-way |
 | Offline | On-device STT plus local outbox; agent runs after sync | Audio-only capture: no offline beats. Online only: lost dreams | One-way |
-| Agents | Narration: one direct model call. Interpretation and exploration: RLM in the REPL. All writes through one API (D23) | RLM everywhere (D19): twice the narration latency for the same accuracy. Three roles, one tiered agent | Two-way |
+| Agents | Narration: one direct model call. Interpretation and exploration: RLM in the REPL, reading one dream per call with quotes checked by the host (D23, D24). All writes through one API | RLM everywhere (D19): twice the narration latency for the same accuracy. Three roles, one tiered agent | Two-way |
 | Sandbox | wazero + CPython WASI | gVisor, Firecracker, Starlark | Two-way, S1 decides |
 | Clients | Flutter for phones; separate SvelteKit reader for desktop | Flutter web: weaker prose. Native: two apps | One-way |
 | Server | Go + Postgres | TypeScript, Python | One-way |
@@ -155,6 +155,9 @@ doubt cycles (folded).
   custom wasm functions (S1, 2026-11-07). `llm()` forwards to the gateway, byte-capped per call, against a per-job allowance
   reserved before the call and settled after. `query()` reads only the preloaded slice, never SQL.
   `log()` writes the trace.
+- Corpus reading (D24): `classify` reads one dream per sub-call, in parallel. Every pick carries a
+  quote, and the host drops any quote not verbatim in the dream text. Symboles and elements narrow the
+  candidates. Untagged dreams are still read. Model-written readings are never evidence.
 - On SIGTERM the pod stops claiming, lets running jobs finish within the grace period, and releases
   the rest explicitly.
 - An agent job runs only if the user's current consent version allows it.
@@ -299,10 +302,10 @@ A shape to test in M2, not a schema. Every table carries `user_id`.
 
 Goal: replace assumption with ground before any code exists.
 
-- [ ] Get the owner's go-ahead for a read-only corpus dump from V1 production, and confirm the corpus
-      is there (assumed, never verified).
-- [ ] Measure the corpus: dream count, length, chat density, real symbol counts. The mockup counts
-      are placeholders.
+- [x] Get the owner's go-ahead for a read-only corpus dump from V1 production, and confirm the corpus
+      is there. Dumped 2026-11-10: `dreamer-v2/tools/dump-corpus.sh`, kept out of git.
+- [x] Measure the corpus: 108 dreams, 33,955 words (median 248), 134 chat messages, 740 vocabulary
+      entries, 1,496 elements. Mockup counts held: eau 10, femme 37, peur 30.
 - [ ] Write the narration scenario: named dreamer, night, screen, with yes or no criteria.
 - [ ] Trace four or five scenarios end to end across P1, P2 and P3, and record where each stalls.
 - [ ] Specify the walking skeleton.
@@ -331,7 +334,10 @@ Each spike answers one question with a number. All are throwaway code.
 - Corpus questions: the REPL wins at 400 dreams (0.74–0.75 against 0.44–0.63) and ties or loses at
   100. It needs parallel sub-calls, a visible budget and a batching `classify` helper; without them
   it lost to its own budget.
-- Still open: the corpus, Linux memory behaviour, the 7am load, a strong root model over a cheap
+- Real corpus (2026-11-10/11, 108 dreams, haiku, D24): one dream per call reaches 0.94 precision
+  and 1.00 recall on the mother question. The whole-corpus call invents quotes. The REPL with
+  structure is precise and cheap, but its recall stops at the tags.
+- Still open: Linux memory behaviour, the 7am load, a strong root model over a cheap
   sub-model.
 
 **S1 is the main risk.** One write-up reports RLM sub-calls running synchronously, so a 100-chunk scan
@@ -516,5 +522,4 @@ on streams; whether authentik re-verifies an email change; per-domain brands in 
 
 1. Name the judged scenario.
 2. Start S1. It carries the largest share of the plan's risk.
-3. The corpus dump waits for the owner's go-ahead. No local copy exists (checked 2026-11-07), and
-   work proceeds without it until then.
+3. The corpus is dumped and measured (2026-11-10). S1's corpus questions are closed by D24.
