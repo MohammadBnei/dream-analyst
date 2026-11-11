@@ -621,3 +621,36 @@ Linux memory behaviour, the 7am load.
 - The expensive-root question can surprise the spend ceiling late.
 
 **Closes.** M1. M0 closes with its open items moved as above.
+
+---
+
+## 2026-11-11 · D26 — Corpus jobs: a strong root over a cheap sub-model, configurable
+
+**Decided.** Enki chose it after the live comparison on his corpus.
+- The REPL's root model is Sonnet; the sub-calls (`classify`, one dream per call) are haiku.
+- Models are configuration, never code: root, sub and narration models must be changeable
+  without a code change.
+
+**Why.** On code `10f0788` (one run per question, scored against S1's reference):
+
+| root | question | status | precision / recall | turns | wall | tokens |
+|---|---|---|---|---|---|---|
+| Sonnet | mother | answered | 0.89 / 1.00 | 4 | 33s | 145k |
+| Sonnet | water | answered | 0.75 / 0.82 | 7 | 55s | 168k |
+| haiku | mother | turns exhausted | 0.76 / 1.00 | 10 | 74s | 175k |
+| haiku | water | turns exhausted | 0.58 / 0.86 | 10 | 81s | 188k |
+
+- Haiku as root never called FINAL. The host then returned every verified sub-call yes,
+  unfiltered. Sonnet concluded and filtered.
+- An earlier run at `9f68825` ended partial on all four runs, from 10s timeouts and one failed
+  sub-call degrading the answer. Fixed before this comparison.
+
+**Cost accepted.**
+- A pricier model on 4 to 7 root turns per question. Sub-call tokens dominate either way.
+- Precision on mother (0.89) is below S1's one-dream-per-call classifier (0.94). Water
+  precision is 0.75.
+- One run per question, one dreamer, a reference that cannot see what every contestant missed.
+  The citation-format wording was not S1's exact one.
+- About 1.2M tokens spent on the two comparisons.
+
+**Closes.** The strong-root question left open by D24 and D25. Still open: the 7am load.
