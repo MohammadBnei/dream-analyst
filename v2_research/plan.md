@@ -414,10 +414,14 @@ Neither is pushed.
 - [x] Every hole the D29 reviews ranked critical or major, fixed: dev header gated behind
       `DREAMER_DEV` and loopback, per-user daily quotas, no-retention provider routing, a model
       allowlist, a corpus root that never sees dream text, recoverable jobs with a fair claim,
-      operation versions per body.
+      operation versions per body. Two stay partial: the cursor-ahead check cannot see a database
+      replaced by one with a higher seq (an epoch needs a proto field), and the agent workers are
+      split from their queue code but still hang off one `Narrator` type.
 - [ ] Voice: built against ukubi-stt (chunked, text into the input zone, explicit send). Off until
       deploy: no STT token on the dev machine.
-- [ ] The anchor refactor (D29): proto done; server, app and diffs left, dev databases reset.
+- [x] The anchor refactor (D29): fils and doutes hang on one anchor (beat, scène, symbole, rêve)
+      on server and app; a scène header, a symbole chip and « le rêve » open their fil. Diffs stay
+      on beats. Dev operation logs were rewritten once, not reset.
       Before M3 continues.
 - [ ] Push the repo and run CI once. The workflow is written: `go vet`, race tests on Postgres 17,
       `buf lint` and `buf breaking`, `flutter analyze` and tests. It has never run.
@@ -613,5 +617,5 @@ on streams; whether authentik re-verifies an email change; per-domain brands in 
 ## 7. First moves
 
 1. Write the judged narration scenario. It gates M3, and the wake-up entry is designed from it.
-2. Finish the anchor refactor on server and app (D29), then push and run CI once.
+2. Push the branches and run CI once.
 3. Then M3's missing slices: aim states, uncertain order, the degrade ladder, Vu behind a flag.
