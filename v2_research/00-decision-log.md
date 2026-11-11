@@ -713,3 +713,34 @@ Rerun on `3341af9`/`8d5bc94`: the new event became its own beat in place, the he
 
 **Closes.** The rewrite-or-new-beat question from the QA. Still open: reversing an insert,
 the agent's own message restating a hedge as fact.
+
+## 2026-11-11 · D29 — Checkpoint: one anchor shape, the log lives with the dream, deploy after M3
+
+**Decided.** Enki chose it at the checkpoint, after four independent reviews of `8d5bc94`
+(server, app, agents and privacy, plan against code).
+- One polymorphic anchor (beat, scène, symbole, rêve), shared by fils, diffs, doutes and later
+  findings. It replaces the hard beat foreign keys while every database is still dev-only.
+  This re-applies D19/D21, which the build had drifted from.
+- An operation lives as long as its dream: no pruning by age. Undo rebuilds earlier text from
+  the log for the dream's whole life; erasure is still what removes it. The snapshot path only
+  serves cursors from before a restore.
+- The M2 platform half (CI deploy, image, authentik, backups, gateway) waits until M3's
+  narration is judged. Development stays on the LAN and the cable.
+- Every hole the reviews ranked critical or major is fixed before M3 continues.
+
+**Why.** The reviews found the sync core sound and the edges weak: a dev header as identity
+with no guard, no spend limit, the corpus root reading raw dream text, no retention flag sent to
+OpenRouter, jobs lost after a short outage, an app that skipped unknown operations and could
+delete its only copy after a server restore. The data model had hardened around beat-only
+anchors, against D19/D21. Each further M3 slice on that model made the change costlier.
+
+**Cost accepted.**
+- The skeleton keeps running without real identity or deploy: only a dev build on loopback or a
+  trusted LAN, behind an explicit dev flag.
+- The anchor refactor touches proto, server and app at once and resets every dev database.
+- Storage grows with every dream's full history.
+- D27's safeguard ("nothing in a fil writes to the récit") stays gone: model text reaches the
+  récit through a proposal the dreamer accepts, now guarded in code (words and hedges kept).
+
+**Closes.** The anchor-shape drift and log retention. Still open: when deploy starts, and the
+narration scenario M3's gate needs.
