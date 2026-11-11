@@ -1,6 +1,6 @@
 # Dreamer v2 — build plan
 
-Living document. Last rewrite: 2026-11-11. Decisions behind it: D17–D26 in `00-decision-log.md`.
+Living document. Last rewrite: 2026-11-11. Decisions behind it: D17–D29 in `00-decision-log.md`.
 
 The plan runs from today's V1 to a public v2: a clean rewrite covering narration, interpretation and
 exploration, built solo with coding agents, with no deadline. Milestones are ordered by what proves
@@ -17,7 +17,7 @@ doubt review, within a decided shape; reopen freely), **unverified** (a fact nob
 | --- | --- |
 | Outcome | Clean rewrite in a new repo; three regimes, staged to public launch |
 | Users | The founder in private alpha, then closed beta, then French speakers worldwide |
-| Narration test | One named judged scenario, written in M0, judged yes or no by the founder |
+| Narration test | One named judged scenario, written before M3's gate (D25), judged yes or no by the founder |
 | Interpretation test | A noyau is refused without regret, and at least one reading moves the founder, on a named dream |
 | Exploration test | Every finding shows its dreams and base rate, and survives checking or refusal. Needs sharpening in M7 before it can be judged |
 | Beta and public gates | The founder's judgment; no stated criteria |
@@ -64,6 +64,10 @@ encryption, therapy or diagnosis claims, crisis detection.
                                                         commercial models, image provider
 ```
 
+This is the target. Until M3's narration is judged (D29), the pod runs as a dev build on loopback
+or a trusted LAN: no authentik, gateway, reader or deploy. An `X-Dev-User` header stands in for
+identity, accepted only with `DREAMER_DEV=1`, and dreamer calls OpenRouter directly.
+
 ### Decisions
 
 | Area | Choice | Rejected, and why | Door |
@@ -71,8 +75,8 @@ encryption, therapy or diagnosis claims, crisis detection.
 | Dream store | Postgres rows plus one typed operation per change, same transaction. Rows are truth; no replay promise | Event log: event versioning, hard erasure. CRDT: agent diffs harder to review | One-way |
 | Voice loop | Explicit send, raw beat at once, agent result within ~15s p95 | Auto on silence: misheard text lands. End of session: loses the live document | Two-way |
 | Offline | On-device STT plus local outbox; agent runs after sync | Audio-only capture: no offline beats. Online only: lost dreams | One-way |
-| Agents | Narration: one direct model call. Interpretation and exploration: RLM in the REPL, reading one dream per call with quotes checked by the host (D23, D24). All writes through one API | RLM everywhere (D19): twice the narration latency for the same accuracy. Three roles, one tiered agent | Two-way |
-| Sandbox | wazero + CPython WASI | gVisor, Firecracker, Starlark | Two-way, S1 decides |
+| Agents | Narration: direct model calls, no sandbox. A beat costs a narrate call and a relance call; a dreamer message in a fil costs a fil_reply call (D27). Interpretation and exploration: RLM in the REPL, reading one dream per call with quotes checked by the host (D23, D24). All writes through one API | RLM everywhere (D19): twice the narration latency for the same accuracy. Three roles, one tiered agent | Two-way |
+| Sandbox | wazero + CPython WASI, kept by S1. One layer: children run as the server's uid | gVisor, Firecracker, Starlark | Two-way |
 | Clients | Flutter for phones; separate SvelteKit reader for desktop | Flutter web: weaker prose. Native: two apps | One-way |
 | Server | Go + Postgres | TypeScript, Python | One-way |
 | Sync | Outbox up, operation stream down, per-user cursor | Redis pub/sub, polling | Two-way |
@@ -88,11 +92,11 @@ encryption, therapy or diagnosis claims, crisis detection.
 | Telemetry | OpenTelemetry to the cluster Grafana stack, ids only | Logs only, vendor APM | Two-way |
 | Delivery | Local compose, per-PR previews on fixtures, ArgoCD to prod, TestFlight and Play internal | Staging, prod with flags | Two-way |
 | Repo | One new monorepo: `proto/ server/ app/ reader/ agent/ helm/` | Repo per part, inside V1 repo | Two-way |
-| Spend | Two layers: product caps in dreamer, per-app and global hard caps in the gateway; quiet degrade | Gateway only, dreamer only | Two-way |
+| Spend | Two layers: product caps in dreamer, per-app and global hard caps in the gateway; quiet degrade. Built: per-user daily quotas in dreamer | Gateway only, dreamer only | Two-way |
 | Findings | Computed snapshots with evidence; the reaction is the durable row | Stored with matcher, final refusal | One-way |
 | Retrieval | French FTS plus symbol rows; pgvector when an evaluation shows a miss | pgvector now, vector DB | Two-way |
 | Hosting | Own cluster throughout | EU cloud, cloud later | Two-way |
-| Models | Owned gateway forwarding to commercial models under zero-retention terms | Self-hosted models, hybrid | Two-way |
+| Models | Owned gateway forwarding to commercial models under zero-retention terms. Models are settings on an allowlist, never code (D26) | Self-hosted models, hybrid | Two-way |
 
 ### Components and communication
 
@@ -115,8 +119,11 @@ doubt cycles (folded).
 **Up.**
 - The input zone writes a local draft row on every STT partial and restores it on launch. The outbox
   starts at send; the draft covers everything before it.
-- `Push` dedupes on `(user_id, idempotency_key)`. Dedupe keys live at least as long as the oldest
-  outbox item accepted; older items are rejected.
+- `Push` dedupes on `(user_id, idempotency_key)`. The same key with a different item is invalid,
+  by a hash of the item. Dedupe keys live at least as long as the oldest outbox item accepted;
+  older items are rejected.
+- Nothing intrinsic to one item fails the batch: a bad item is that item's `invalid`. Only an
+  infrastructure failure is an RPC error, and the device retries the whole batch.
 - `Push` rejects items for a tombstoned dream (`erased`) or an erased user.
 
 **Commit.**
@@ -133,10 +140,13 @@ doubt cycles (folded).
   reconnect. Heartbeats run under Cloudflare's idle cut-off (about 100s, unverified).
 - A stream closes at the token's `exp`, and on user disable or erasure. The client re-authenticates
   and resumes from its cursor.
-- An app that meets an operation version above its own gets `must_upgrade`. It keeps capturing into
-  the outbox and stops applying, except for tombstones.
-- Operations are kept for a retention window. A cursor older than the window gets a snapshot taken
-  at a known sequence in one REPEATABLE READ transaction. Every snapshot lists tombstoned dream ids.
+- Each operation body carries its own version. At the first operation above the app's version,
+  `Stream` sends `must_upgrade` once, then only erasures. The app keeps capturing into the outbox.
+- An operation lives as long as its dream, with no pruning by age (D29); erasure deletes it. A
+  cursor ahead of the server's last sequence (a database restored to an older point) is refused,
+  and the app resyncs from 0 without losing what it has not yet pushed. That replay from 0 is the
+  only snapshot path. A database replaced by one with a higher sequence goes undetected until a
+  server epoch rides the next proto change.
 - A phone in the background gets an empty APNs/FCM ping, wakes and pulls from its cursor.
 - The reader's BFF opens `Stream` for the session user and relays it as SSE.
 
@@ -144,9 +154,20 @@ doubt cycles (folded).
 - Postgres queue with `FOR UPDATE SKIP LOCKED`. The lease carries a generation number that the
   commit checks; the job's done mark commits with its proposals, so a re-run of a done job does
   nothing.
-- Fair queue per user; narration jobs come first. Narration slices are size-capped.
-- Narration jobs make one direct model call and need no sandbox. Interpretation and exploration
-  jobs run the REPL in a child process, as below. Both return proposals to `domain.Apply`.
+- Fair claim: a user who already has a live job of the kinds being claimed is skipped. Narration,
+  fils and corpus run in separate loops.
+- A failed call retries with backoff, about 26 minutes in all; a sweep revives a failed narration
+  or fil job up to 3 times within 24h, so a provider outage costs latency, not work.
+- Narration, relance and fil_reply jobs make one direct model call each and need no sandbox.
+  - `narrate` attaches symboles and places scènes, coupes franches and trous, silently. It carries
+    the dreamer's lexique, at most 150 entries, so a known thing keeps its kind and label (D28).
+  - `relance` may open a fil with a question, only on a beat with no fil, never while two of the
+    agent's fils wait on the dreamer (D27).
+  - `fil_reply` answers, and may propose one diff: a rewrite of the beat, or a new beat after it
+    (D28). The host drops a proposal that loses a hedge or uses a word the dreamer never said.
+    A fil call sends the whole dream and its fils, unbounded.
+- Interpretation and exploration jobs run the REPL in a child process, as below. All return
+  proposals to `domain.Apply`.
 - Base versions are per beat, so a diff on beat N survives the dreamer sending beat N+1.
 - One child process per job: wazero `WithMemoryLimitPages`, `RLIMIT_CPU`, high `oom_score_adj`, and
   a wall-clock deadline enforced by SIGKILL from the parent. Host buffers are byte-capped. A shared
@@ -158,15 +179,23 @@ doubt cycles (folded).
 - Corpus reading (D24): `classify` reads one dream per sub-call, in parallel. Every pick carries a
   quote, and the host drops any quote not verbatim in the dream text. Symboles and elements narrow the
   candidates. Untagged dreams are still read. Model-written readings are never evidence.
+- The root never sees dream text: the guest holds each dream as id, date and symboles, and only
+  `classify` reads text, on the host. A final answer names only dreams a sub-call verified.
+- A corpus job's budget (turns, calls, tokens) lives on its row, so a retry shares it. Every call
+  counts against the user's daily quota before it is sent; corpus tokens are reserved and settled.
 - On SIGTERM the pod stops claiming, lets running jobs finish within the grace period, and releases
   the rest explicitly.
 - An agent job runs only if the user's current consent version allows it.
 
 **Degrade.** Any budget or gateway refusal walks one ladder: smaller model, then smaller step
 budget, then skip with a quiet marker. Requeue uses backoff and a cap. A paid run that does not
-complete in full releases its entitlement, as V1's analysis token does.
+complete in full releases its entitlement, as V1's analysis token does. Built so far: over quota,
+narration and relance skip and the beats wait, a fil reply posts nothing, a corpus question
+answers failed.
 
-**Gateway.**
+**Gateway.** Not built (D29). Until it is, dreamer asks OpenRouter on every request for
+endpoints that neither collect nor retain data (`data_collection: deny`, `zdr`), and fails rather
+than fall back. The `X-Ukubi-*` headers go only to the gateway.
 - OpenAI-compatible `/v1/chat/completions` with SSE, plus a Connect admin API for budgets and
   `EraseSubject`. Required headers: `X-Ukubi-App`, `X-Ukubi-Subject` (opaque, never the OIDC
   `sub`), `X-Ukubi-Task`, `X-Ukubi-Job`.
@@ -191,7 +220,7 @@ complete in full releases its entitlement, as V1's analysis token does.
   gateway's `EraseSubject`, then delete the authentik user. The subject mapping goes last, after the
   gateway confirms.
 - A tombstone is an operation that every client applies, even under `must_upgrade`. A permanent
-  `tombstone` table backs the `Push` check after operations are pruned.
+  `tombstone` table backs the `Push` check, because erasure deletes the dream's operations.
 - Account erasure keeps a wipe marker keyed only by a hash of the device id and device secret. An
   app whose refresh fails asks `DeviceStatus` and wipes its local store on `wipe`.
 - The erasure ledger lives outside the backup set. The restore runbook replays it on every store,
@@ -219,9 +248,9 @@ One beat is one OpenTelemetry trace across API, job, child and gateway.
 **Sync stays honest.**
 - Operations carry a per-user sequence, allocated under the per-user lock. A global sequence can
   commit out of order and make a cursor skip a row.
-- Clients have a snapshot path for first sync and for falling behind.
-- Operations are versioned. An old app that meets an unknown type stops applying and fetches a
-  snapshot, and never guesses.
+- First sync replays from cursor 0; the log holds every live dream's whole history (D29).
+- Operations are versioned per body. An old app that meets a newer one stops applying everything
+  but erasures, and never guesses.
 
 **« Sent » has two visible states.**
 - The input zone autosaves continuously, so a dreamer who falls asleep before sending loses nothing.
@@ -248,38 +277,50 @@ a provider refusal.
 
 ---
 
-## 3. Data model sketch
+## 3. Data model
 
-A shape to test in M2, not a schema. Every table carries `user_id`.
+What the skeleton built, with D29's anchor. Every table carries `user_id`.
 
 ```
-  dream ─< scene ─< beat
-    │        │       │
-    └────────┴───────┴──── anchor (polymorphic target: beat, scene, dream, symbol)
-                              │
-       attachment ────────────┤   image, symbol occurrence (portée, déduit), note, trou
-       fil ─< message ────────┤   anchored; a fil can emit a diff
-       diff ──────────────────┤   status, base_version, before, after, class
-       lecture ───────────────┤   noyau text, evidence, snapshot of the reading
-       reaction ──────────────┘   durable: kind, anchor, symbol, count, reversible
+  dream ─< beat                      position, text, version, narrated
+    │       ├── scene                a marker on its start beat: title, reason (coupe franche)
+    │       ├── trou                 after a beat: label
+    │       ├── symbol_occurrence ──► vocabulary_entry (per-user lexique: kind, label)
+    │       │                        portée, déduit, citation
+    │       └── diff                 beat, fil, kind (revise | insert after), base_version,
+    │                                before, after, status
+    └── anchor (beat | scène | symbole | rêve)
+            ├── fil ─< fil_message   opened by the agent or the dreamer
+            ├── doute                optionally in a fil on the same anchor
+            └── later: diff, finding, image, note, lecture, reaction
 
-  vocabulary_entry ─< symbol occurrence      per-user, as in V1
-  synthese ─< synthese_passage               reception stroke, source lecture
-  finding_snapshot                           evidence dreams, base rate, denominator
+  corpus_pick   a corpus answer's verified dream
+  operation     seq, version per body, dream_id, idempotency_key, payload (opaque), reversed
+  push_key      idempotency_key, seq, payload hash
+  tombstone     dream_id, erased_at
+  job           kind, status, fenced lease, attempts, revivals, budget spent (turns, calls, tokens)
+  usage_quota   day, kind, calls, tokens
+  app_setting   models, efforts, quotas, model allowlist
 
-  operation    user_id, seq, type, version, dream_id, actor, before, after, idempotency_key
-  tombstone    user_id, dream_id, erased_at
-  erasure_ledger, job, budget_ledger, consent, subscription, device
-  v1_archive   raw_text, chats, readings, prompt_type, language
+  not yet: lecture, reaction, synthese, finding_snapshot, erasure_ledger, consent,
+           subscription, device, v1_archive
 ```
 
-- **Polymorphic attachment is one-to-many.** An anchor set lets a fil keep one anchor and a finding
-  hold many. P1 keeps them distinct in provenance and vocabulary.
-- **Refusal count key is anchor plus symbol**, not text, so rewording cannot reset it and no matcher
-  is needed. After two refusals the agent stops proposing; the dreamer can still ask, and refusals
-  stay reversible. A different idea on the same span can be blocked until the dreamer asks.
+- **One polymorphic anchor (D29)** replaces the hard beat foreign keys on fils, doutes and diffs. A
+  symbole anchor is its vocabulary entry, so a fil on « eau » is about eau across the dream. The
+  proto carries it for fils and doutes (branch `anchor`); server, app and diffs follow, and every
+  dev database resets. Trous are not an anchor target yet.
+- **An anchor set is one-to-many.** A fil keeps one anchor; a finding will hold many. P1 keeps
+  them distinct in provenance and vocabulary.
+- **Refusal key, narration:** the beat. No new proposal lands on a beat with a pending diff or
+  two refused ones of either kind. **Interpretation (M5):** anchor plus symbol, not text, so
+  rewording cannot reset it and no matcher is needed. After two refusals the agent stops
+  proposing; the dreamer can still ask, and refusals stay reversible.
+- **An operation is the log, not a read model.** Its payload is an opaque protobuf body; rows are
+  truth. `reversed` marks an operation undone by a compensating one, so it cannot be undone twice.
 - **Lexique identity** reuses V1's lesson: write with insert-skip-duplicates plus a read-back, and
-  keep the matcher conservative, because a wrong merge is permanent.
+  keep the matcher conservative, because a wrong merge is permanent. A déduit-only entry stays out
+  of the lexique sent to the model: it is the model's guess.
 
 ---
 
@@ -308,7 +349,6 @@ Goal: replace assumption with ground before any code exists.
       entries, 1,496 elements. Mockup counts held: eau 10, femme 37, peur 30.
 - Moved by D25: the narration scenario goes before M3's gate. The walking skeleton replaces the
   traces and its own specification. Provider terms and legal review go to M8.
-- [ ] Write the narration scenario: named dreamer, night, screen, with yes or no criteria.
 
 **Exit:** closed by D25 with the open items moved.
 
@@ -323,7 +363,7 @@ Each spike answers one question with a number. All are throwaway code.
 | S3 Sync | Do outbox and cursor survive kills, offline erasure, delayed commits, job coalescing and a cursor older than retention? | Fixtures below all pass | Fix before M2 |
 | S4 Gateway | Can the platform gateway enforce two budget layers, stream, and erase a subject? | Budgets hold under concurrent load; `EraseSubject` leaves no row | Adjust scope |
 
-**S1 so far (2026-11-07, synthetic fixtures, macOS; `dreamer-v2/spikes/s1-rlm/README.md`):**
+**S1 results (2026-11-07, synthetic fixtures, macOS; `dreamer-v2/spikes/s1-rlm/README.md`):**
 - Containment probes held; start-up is 1s with the compile cache and leaves the latency path with
   a warm pool of one-job children.
 - Beats: one direct call beats the REPL, p95 1.45s against 2.85s with gemini-3.5-flash-lite, at
@@ -339,58 +379,92 @@ Each spike answers one question with a number. All are throwaway code.
 - Linux (2026-11-11, Docker): under cgroup pressure the kernel kills children, never the parent.
   Guest caps do not bound host memory: a child costs about 160MB plus its guest cap, so size pods by
   jobs x (160MB + cap).
-- Still open: the 7am load, a strong root model over a cheap
-  sub-model.
-
-**S1 is the main risk.** One write-up reports RLM sub-calls running synchronously, so a 100-chunk scan
-costs about 100 times one chunk. CPython WASI builds also have reduced stack and recursion limits.
-Both are unverified here. S1 also runs a 7am load replay, because dreamers wake at the same hour.
+- Strong root over a cheap sub-model: closed by D26 (Sonnet root, haiku sub-calls; 33–55s per
+  question).
+- Still open: the 7am load replay, because dreamers wake at the same hour. CPython WASI's reduced
+  stack and recursion limits are unverified.
 
 **Exit:** closed by D25. S1 closes; its open measures run on M2's corpus job. S3 and S4 are built
 as real code in M2. S2 moves to M8, with server STT until then.
 
 ### M2 — Walking skeleton
 
-The thinnest thing that crosses every boundary, on real infrastructure. Order (D25): Go server and
-`proto/` first, so the flow and beats are testable early; CI and deploy after.
+The thinnest thing that crosses every boundary. Order (D25): Go server and `proto/` first, so the
+flow and beats are testable early. D29 split it: the application half runs now on the LAN; the
+platform half waits until M3's narration is judged.
 
-- [ ] New repo, CI, image build and deploy to the cluster; Postgres backups running off-site.
-- [ ] `proto/` generates Go, Dart and TypeScript with `buf`; `buf breaking` gates CI.
-- [ ] authentik clients by blueprint, JWKS validation with issuer and audience pinned, device
-      registration with device secret.
-- [ ] Gateway platform app deployed through infra-bootstrap, with a stub provider for previews.
-      S4's budget and `EraseSubject` checks are its tests.
-- [ ] Each store's encryption at rest and retention written down.
-- [ ] Flutter: speak, see text in the input zone, send, see a raw beat, offline included. STT runs
-      on the server until M8 (D25).
-- [x] Go API: idempotent write, operation row, stream to the client. S3's fixtures are its tests.
+Code: `dreamer-v2`, branch `m2-sync` (the reviews' fixes merged), branch `anchor` in progress.
+Neither is pushed.
+
+**Application half.**
+- [x] Go API: idempotent write checked by payload hash, operation row versioned per body, stream
+      to the client, `must_upgrade` then erasures only. S3's fixtures are its tests. A cursor older
+      than retention is moot: the log lives with the dream (D29).
 - [x] One narration job: a direct call attaches symboles through the diff API. Live on 3 real
       dreams: 29 of 30 beats tagged, p95 2.3s, 1 of 106 items dropped by the quote check.
-- [x] One corpus job: the REPL answers one question in the sandbox. Strong root measured (D26:
-      Sonnet root, haiku sub-calls). The 7am load is still to measure.
-- [ ] Erase a dream on every surface, with tombstone.
-- [ ] Nocturne tokens ported to Flutter.
+- [x] One corpus job: the REPL answers one question in the sandbox; Sonnet root, haiku sub-calls
+      (D26). The 7am load is still to measure.
+- [x] Erase a dream on every surface that exists, phone and server, with tombstone. The reader and
+      the gateway join when built.
+- [x] Nocturne tokens ported to Flutter: the 9 the skeleton uses, in `app/lib/theme.dart`.
+- [x] Flutter: type, send, see a raw beat, offline included, on the founder's Android phone over the
+      LAN (D27). drift on SQLCipher on a background isolate, no backup of the journal, atomic
+      migrations with schema snapshots, restore-safe resync, an explicit current dream,
+      `FLAG_SECURE`, cleartext only in debug, release builds https only.
+- [x] Every hole the D29 reviews ranked critical or major, fixed: dev header gated behind
+      `DREAMER_DEV` and loopback, per-user daily quotas, no-retention provider routing, a model
+      allowlist, a corpus root that never sees dream text, recoverable jobs with a fair claim,
+      operation versions per body.
+- [ ] Voice: built against ukubi-stt (chunked, text into the input zone, explicit send). Off until
+      deploy: no STT token on the dev machine.
+- [ ] The anchor refactor (D29): proto done; server, app and diffs left, dev databases reset.
+      Before M3 continues.
+- [ ] Push the repo and run CI once. The workflow is written: `go vet`, race tests on Postgres 17,
+      `buf lint` and `buf breaking`, `flutter analyze` and tests. It has never run.
+- [ ] `proto/` generates Go and Dart with `buf`; TypeScript comes with the reader.
 
-**Exit:** the founder records one real dream on a real phone, and erases it, end to end.
+**Platform half, after M3's gate (D29).** When it starts is still open.
+- [ ] CI image build and deploy to the cluster; Postgres backups running off-site.
+- [ ] authentik clients by blueprint, JWKS validation with issuer and audience pinned, device
+      registration with device secret. Replaces the dev header.
+- [ ] Gateway platform app deployed through infra-bootstrap, with a stub provider for previews.
+      S4's budget and `EraseSubject` checks are its tests.
+- [ ] Each store's encryption at rest and retention written down. Stated so far: operations live
+      with their dream, finished jobs 14 days, quota rows 30 days.
+
+**Exit:** the founder records one real dream on a real phone, and erases it, end to end. On the LAN
+build this has run typed (D27); by voice and through the deployed platform it has not.
 
 ### M3 — Narration alpha
 
-- [ ] Beats, scènes, coupes franches, trous, uncertain order.
+Built in the skeleton (D27, D28) on beat-only anchors; each slice moves to the D29 anchor.
+
+- [x] Beats, scènes, coupes franches and trous, placed by the narration call, silently. A coupe
+      needs a reason.
+- [ ] Uncertain order.
 - [ ] Agent classification: dimension, operation and intent, within budget.
-- [ ] Symboles: five categories, portée, déduit, counts.
-- [ ] Diffs: silent additive, proposed modification, base-version check.
+- [x] Symboles: five categories, portée, déduit, counts across dreams; the lexique keeps a known
+      thing's kind and label (D28).
+- [x] Diffs: silent additive, proposed modification (a rewrite, or a new beat after, D28),
+      base-version check. Hedges and the dreamer's words are kept by the host.
 - [ ] Cliquer vise, parler modifie: the composer's three aim states.
-- [ ] Fils anchored to beat, scène, symbole and rêve; a fil can emit a diff.
-- [ ] Historique with compensating reversal; « je ne sais plus » becomes a doute.
+- [x] Fils on a beat, opened by the agent's relance or the dreamer's tap; a fil can propose a diff.
+- [ ] Fils on scène, symbole and rêve, through the anchor (D29). Fils on trous are still open (D27).
+- [x] Historique with compensating reversal; « je ne sais plus » becomes a doute.
+- [ ] Still open (D28): undoing an inserted beat; the agent's own message restating a hedge as
+      fact. A revised beat is not re-narrated yet.
 - [ ] Vu behind a flag, with the pre-generation sexual-content check and its four states.
-- [ ] Hidden budgets and quiet degrade.
+- [ ] Hidden budgets and quiet degrade. Built: per-user daily call quotas that skip quietly.
+      Missing: the degrade ladder, budgets per tier, a cap on narration and fil tokens.
 - [ ] End-of-narration and wake-up entry, designed from the judged scenario.
+- [ ] The judged narration scenario: named dreamer, night, screen, with yes or no criteria. Still
+      unwritten; M3's gate cannot be judged without it.
 
 **Rules changed from the baseline:** rule 1 stands as explicit send, so slide 4a's cut on silence is
 void. Rule 8 yields to erasure. Rule 3 runs without Vu if no image route qualifies.
 
 **Gate:** the judged scenario passes on a real night. Explicit send is under test here: if the tap
-breaks the feel, it reopens.
+breaks the feel, it reopens. The platform half of M2 starts after this gate (D29).
 
 ### M4 — Corpus import
 
@@ -490,7 +564,8 @@ These encode failures the review found. Each must exist before its feature ships
 | Hung or OOM sandbox | Job fails; API unaffected |
 | Sexual-content fixtures on Vu | Nothing generated |
 | App killed overnight with text in the input zone, never sent | Draft restored on launch |
-| Phone offline past op retention while a dream is erased | Snapshot carries the tombstone; dream gone |
+| Database restored to an older point while a phone holds a later cursor | Phone resyncs from 0; unpushed items kept; erased dreams stay gone |
+| Fil proposal drops the dreamer's hedge or adds a word never said | Host discards the proposal; the reply still posts |
 | Old app under `must_upgrade` while a dream is erased | Tombstone still applied |
 | Account erased while a phone is offline | `DeviceStatus` answers `wipe`; local store deleted |
 | Erasure while a job is mid-`llm()` | No write lands; no gateway row survives |
@@ -520,16 +595,23 @@ These encode failures the review found. Each must exist before its feature ships
 | Cloudflare terminates TLS | A third party sees dream text in clear; named as a subprocessor in consent | Accepted, D22 |
 | authentik is the public login | An IdP outage blocks login, not capture; its directory is shared with cluster operators | Accepted, D22 |
 | One pod | A deploy interrupts jobs, which drain or re-run; CPython shares CPU with the API | Accepted, D22 |
+| No identity or deploy until M3's gate | A dev header is the identity; anyone reaching a LAN build reads any journal | Accepted, D29: loopback or trusted LAN only, behind `DREAMER_DEV` |
+| The log lives with the dream | Storage grows with every dream's full history | Accepted, D29 |
+| Model text reaches the récit | Free follow-up can plant what was never dreamt, and an accepted proposal writes it | Accepted, D27 and D29; guarded in code: hedges and the dreamer's words kept |
+| Fil calls unbounded | Every fil call sends the whole dream and all its fils | Accepted, D27 |
+| Branches unpushed, CI never run | `m2-sync` and `anchor` exist on one machine; no gate has held yet | Open |
+| Provider retention | Rests on OpenRouter honouring `zdr` and `data_collection: deny`; no terms read | Open until M8's provider contracts |
+| Single-layer sandbox | Code that escapes wazero runs as the server's uid and reads what it can | Open; a separate uid or a gVisor pod is the upgrade |
 
 **Still unverified, and able to change the plan:** zero-retention availability, especially for images;
-flagged-content retention under such terms; single-key enforcement risk; all legal points; RLM
-latency; on-device French STT quality; that the corpus is in V1 production; Cloudflare's idle cut-off
+flagged-content retention under such terms; single-key enforcement risk; all legal points; the 7am
+load; on-device French STT quality; coupes and trous judged by flash-lite; Cloudflare's idle cut-off
 on streams; whether authentik re-verifies an email change; per-domain brands in authentik.
 
 ---
 
 ## 7. First moves
 
-1. Name the judged scenario.
-2. Start S1. It carries the largest share of the plan's risk.
-3. The corpus is dumped and measured (2026-11-10). S1's corpus questions are closed by D24.
+1. Write the judged narration scenario. It gates M3, and the wake-up entry is designed from it.
+2. Finish the anchor refactor on server and app (D29), then push and run CI once.
+3. Then M3's missing slices: aim states, uncertain order, the degrade ladder, Vu behind a flag.
