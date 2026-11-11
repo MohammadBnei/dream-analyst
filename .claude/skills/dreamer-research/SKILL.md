@@ -44,10 +44,12 @@ not imagined. When a claim is empirical, say so and say what it is testable agai
 the mockups (« eau ×10 », « femme ×35 », « peur ×29 ») are placeholders, and are exactly this kind
 of claim.
 
-**The corpus is not in this repo, and no session has yet reached it.** Marking a claim "testable
-against the corpus" and never testing it is how the ground stops being ground. When a session turns
-on an empirical claim, ask Enki where the corpus is and whether it is reachable from here — once,
-and then write the answer into this file.
+**The corpus is not in this repo.** It was dumped on 2026-11-10 to
+`~/Code/ukubi/dreamer-v2/corpus-dump/v1-corpus-2026-11-10.json`, which git ignores: 108 dreams,
+their readings, chats and elements. Refresh it with `dreamer-v2/tools/dump-corpus.sh` on the cluster
+LAN. Marking a claim "testable against the corpus" and never testing it is how the ground stops being
+ground, so test it. Sending dream text to a model provider is fine for this corpus. Enki cleared it
+on 2026-11-10, because V1 already sent it through OpenRouter.
 
 ## 2. The frame
 
