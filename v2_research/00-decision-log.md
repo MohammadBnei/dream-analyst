@@ -744,3 +744,30 @@ anchors, against D19/D21. Each further M3 slice on that model made the change co
 
 **Closes.** The anchor-shape drift and log retention. Still open: when deploy starts, and the
 narration scenario M3's gate needs.
+
+## 2026-11-11 · D30 — Hypothesis: a tap aims, the count opens the fil
+
+**Hypothesis, not decided.** Taken in the autonomous build cycle Enki asked for, after a
+doubt review of the plan. Only Enki promotes it.
+- A tap on a beat, a scène header, a symbole chip or « le rêve » aims it; it never opens a
+  screen (rule 6, mockups 7a and 7c). Tapping again releases. One target at a time.
+- A sentence sent with a beat aimed becomes a Say: the agent proposes a revision of that beat
+  or a new beat right after it (D28), or nothing. It never lands at the end of the dream. Every
+  Say ends with an answer the device shows: a proposal, or « rien à changer ». A quota or a
+  failure reads as « rien à changer ».
+- A sentence sent with a scène, a symbole or the rêve aimed joins that anchor's fil.
+- A fil opens from its count, now a tap target of its own. An anchor with no fil shows nothing.
+- The dreamer's own Say is never blocked by the agent's two-refusal limit and supersedes a
+  pending agent proposal on that beat.
+
+**Supersedes.** D27's « the dreamer opens one by tapping a beat ».
+
+**Why.** Tap-to-open-fil spent the only precise gesture a hand has at 4am on navigation, and
+contradicted rule 6. The doubt review found the first plan's scène half (a silent portée-scène
+symbole) against rule 5 and the mockups' « note point de vue », so it was cut.
+
+**Cost.**
+- A scène aim does not yet apply to all its beats (7c): it only joins the scène's fil.
+- Portée widening by speech (« ça vaut pour toute la scène ») is not built.
+- Opening a fil now takes a tap on a small target, or an aim then « ouvrir le fil ».
+- Untested on a real night.
