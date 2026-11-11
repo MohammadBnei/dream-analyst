@@ -1,6 +1,6 @@
 # Dreamer v2 — build plan
 
-Living document. Last rewrite: 2026-11-11. Decisions behind it: D17–D24 in `00-decision-log.md`.
+Living document. Last rewrite: 2026-11-11. Decisions behind it: D17–D25 in `00-decision-log.md`.
 
 The plan runs from today's V1 to a public v2: a clean rewrite covering narration, interpretation and
 exploration, built solo with coding agents, with no deadline. Milestones are ordered by what proves
@@ -306,14 +306,14 @@ Goal: replace assumption with ground before any code exists.
       is there. Dumped 2026-11-10: `dreamer-v2/tools/dump-corpus.sh`, kept out of git.
 - [x] Measure the corpus: 108 dreams, 33,955 words (median 248), 134 chat messages, 740 vocabulary
       entries, 1,496 elements. Mockup counts held: eau 10, femme 37, peur 30.
+- Moved by D25: the narration scenario goes before M3's gate. The walking skeleton replaces the
+  traces and its own specification. Provider terms and legal review go to M8.
 - [ ] Write the narration scenario: named dreamer, night, screen, with yes or no criteria.
-- [ ] Trace four or five scenarios end to end across P1, P2 and P3, and record where each stalls.
-- [ ] Specify the walking skeleton.
 - [ ] Read signed terms for each candidate model and image provider: retention, flagged-content
       exceptions, minimum age, transfers, enforcement on a single org key.
 - [ ] Book a legal review. Bring: Art. 9 consent, DPIA, transfers, age, AI disclosure, store rules.
 
-**Exit:** scenario written, corpus measured, skeleton specified, provider shortlist exists.
+**Exit:** closed by D25 with the open items moved.
 
 ### M1 — Spikes
 
@@ -347,22 +347,27 @@ Each spike answers one question with a number. All are throwaway code.
 costs about 100 times one chunk. CPython WASI builds also have reduced stack and recursion limits.
 Both are unverified here. S1 also runs a 7am load replay, because dreamers wake at the same hour.
 
-**Exit:** every spike passed, or the owner has decided again.
+**Exit:** closed by D25. S1 closes; its open measures run on M2's corpus job. S3 and S4 are built
+as real code in M2. S2 moves to M8, with server STT until then.
 
 ### M2 — Walking skeleton
 
-The thinnest thing that crosses every boundary, on real infrastructure.
+The thinnest thing that crosses every boundary, on real infrastructure. Order (D25): Go server and
+`proto/` first, so the flow and beats are testable early; CI and deploy after.
 
 - [ ] New repo, CI, image build and deploy to the cluster; Postgres backups running off-site.
 - [ ] `proto/` generates Go, Dart and TypeScript with `buf`; `buf breaking` gates CI.
 - [ ] authentik clients by blueprint, JWKS validation with issuer and audience pinned, device
       registration with device secret.
 - [ ] Gateway platform app deployed through infra-bootstrap, with a stub provider for previews.
+      S4's budget and `EraseSubject` checks are its tests.
 - [ ] Each store's encryption at rest and retention written down.
-- [ ] Flutter: speak, see text in the input zone, send, see a raw beat, offline included.
-- [ ] Go API: idempotent write, operation row, stream to the client.
+- [ ] Flutter: speak, see text in the input zone, send, see a raw beat, offline included. STT runs
+      on the server until M8 (D25).
+- [ ] Go API: idempotent write, operation row, stream to the client. S3's fixtures are its tests.
 - [ ] One narration job: a direct call attaches one symbol through the diff API.
-- [ ] One corpus job: the REPL answers one question in the sandbox.
+- [ ] One corpus job: the REPL answers one question in the sandbox. Measure the 7am load and a
+      strong root over a cheap sub-model here.
 - [ ] Erase a dream on every surface, with tombstone.
 - [ ] Nocturne tokens ported to Flutter.
 
@@ -442,6 +447,8 @@ Runs alongside the regimes, and must finish before beta.
 - [ ] Consent screen naming every recipient; AI disclosure; DPIA; privacy policy; terms; age statement.
 - [ ] Export, plus an erasure audit against a seeded phrase.
 - [ ] Provider contracts. No named image provider means launch without Vu.
+- [ ] From M0 (D25): read signed provider terms, book the legal review.
+- [ ] S2 (D25): on-device French STT spike; then offline transcription.
 - [ ] Monitoring, restore drills, on-call for one, security review, penetration test.
 - [ ] V1 kit: mail, verified notice, opt-in, export, account deletion, removal of the V1 copy after
       migration. This is new V1 work, within V1's locked decisions.
