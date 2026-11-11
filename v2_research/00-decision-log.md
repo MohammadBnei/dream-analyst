@@ -588,3 +588,36 @@ contestants plus Claude's rulings:
 
 **Closes.** S1's real-corpus question. Still open: a strong root model over a cheap sub-model,
 Linux memory behaviour, the 7am load.
+
+---
+
+## 2026-11-11 · D25 — Spikes end; the build starts with the Go server
+
+**Decided.** Enki chose each line below, from proposals.
+- **S1 closes.** The 7am load and a strong root model over a cheap sub-model are measured during
+  the build, on M2's real corpus job, through the real gateway.
+- **S3 Sync goes into M2.** The real Go server's sync is written first. S3's fixtures become its
+  tests: kills, offline erasure, delayed commits, job coalescing, a cursor older than retention.
+- **S4 Gateway is built as the real service in M2,** with a stub provider. Its budget and
+  `EraseSubject` tests come with it.
+- **Server STT first.** M2 transcribes on the server. On-device STT, and S2 with it, move to M8.
+- **The narration scenario is written before M3's narration gate.** The four or five traces are
+  replaced by the walking skeleton itself. Provider terms and legal review move to M8.
+- **The build starts with the Go server and `proto/`:** schema, `domain.Apply`, outbox `Push`
+  and `Stream`. Enki wants the flow and beats testable as soon as possible. CI and deploy come
+  after.
+
+**Supersedes.** M1's exit rule ("every spike passed") for S2, S3 and S4. This is the owner's
+"decided again" that the rule allows.
+
+**Cost accepted.**
+- A wrong outbox or cursor design is found inside the real codebase and refactored in place,
+  not thrown away.
+- Server STT means no offline transcription until M8. An offline beat is kept as audio in the
+  outbox and transcribed on reconnect. Dictation at 4am needs the phone online to show text.
+- The gateway is a second repo and deploy before anything uses it in production.
+- M0 never closes as written. M2 runs without a written narration scenario, so the skeleton is
+  built toward no judged test.
+- The expensive-root question can surprise the spend ceiling late.
+
+**Closes.** M1. M0 closes with its open items moved as above.
