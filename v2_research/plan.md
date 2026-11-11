@@ -309,9 +309,6 @@ Goal: replace assumption with ground before any code exists.
 - Moved by D25: the narration scenario goes before M3's gate. The walking skeleton replaces the
   traces and its own specification. Provider terms and legal review go to M8.
 - [ ] Write the narration scenario: named dreamer, night, screen, with yes or no criteria.
-- [ ] Read signed terms for each candidate model and image provider: retention, flagged-content
-      exceptions, minimum age, transfers, enforcement on a single org key.
-- [ ] Book a legal review. Bring: Art. 9 consent, DPIA, transfers, age, AI disclosure, store rules.
 
 **Exit:** closed by D25 with the open items moved.
 
