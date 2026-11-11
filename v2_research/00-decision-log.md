@@ -539,3 +539,52 @@ won. On the base-rate question the REPL scored 1.00 and direct with flash-lite s
 
 **Closes.** S1's main question, whether RLM fits the narration budget. It does, but it is not worth
 it there.
+
+---
+
+## 2026-11-11 · D24 — Corpus reading: one dream per call, quotes checked, tags as candidates
+
+**Decided.** Enki chose this after running S1 on his real V1 corpus (108 dreams).
+- **One dream per call.** Corpus questions read dreams one per sub-call, in parallel. That is the
+  default for `classify`.
+- **Every pick carries a quote.** The Go host drops any pick whose quote is not verbatim in the
+  dream text, with no model call.
+- **Structure narrows, text widens.** The REPL gets the structure as variables: symboles,
+  elements, readings. Tagged dreams are candidates, never the answer. Something must still read the
+  untagged dreams.
+- **Readings are hypotheses.** Model-written interpretations never count as evidence. Only the
+  dreamer's text does.
+- **Corpus tests stop here.** The recipe that combines these rules is tuned during the build.
+
+**Refines.** D23. The REPL stays the corpus mechanism; these are rules it follows.
+
+**Why.** Scored on the mother question (16 dreams), against a reference built from agreeing
+contestants plus Claude's rulings:
+
+| reader | precision / recall |
+|---|---|
+| one dream per call | 0.94 / 1.00 |
+| V1 extraction at write time | 1.00 / 0.88 |
+| REPL with structure | 1.00 / 0.69 |
+| 5 dreams per call | 0.71 / 0.62 |
+| REPL on raw text, 25 dreams per call | 0.69 / 0.56 |
+| one direct call on the whole corpus | 0.38 / 0.50 |
+
+- The whole-corpus call invented 9 of its 21 quotes.
+- The REPL with structure finished every question with verbatim quotes, at 5 to 10x fewer tokens.
+  But it trusted the tags: water recall was 0.23, below V1's 0.41.
+- Batch size barely moves tokens, because the dream text dominates.
+- Detail is in `dreamer-v2/spikes/s1-rlm/README.md`.
+
+**Cost accepted.**
+- About 108 calls per question over the whole corpus. That is a call count the gateway must allow
+  and the spend ceiling must price.
+- Quote checking rejects true picks whose quote is paraphrased, so recall drops somewhat.
+- The evidence is one dreamer, haiku, one run per question, and a reference that cannot see a
+  dream every contestant missed.
+- Claude ruled the borderline cases (`rulings.json`). Enki has not reviewed them.
+- V1's mockup counts held up against the real corpus: eau 10 (mockup ×10), femme 37 (×35),
+  peur 30 (×29).
+
+**Closes.** S1's real-corpus question. Still open: a strong root model over a cheap sub-model,
+Linux memory behaviour, the 7am load.
