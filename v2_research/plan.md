@@ -337,7 +337,10 @@ Each spike answers one question with a number. All are throwaway code.
 - Real corpus (2026-11-10/11, 108 dreams, haiku, D24): one dream per call reaches 0.94 precision
   and 1.00 recall on the mother question. The whole-corpus call invents quotes. The REPL with
   structure is precise and cheap, but its recall stops at the tags.
-- Still open: Linux memory behaviour, the 7am load, a strong root model over a cheap
+- Linux (2026-11-11, Docker): under cgroup pressure the kernel kills children, never the parent.
+  Guest caps do not bound host memory: a child costs about 160MB plus its guest cap, so size pods by
+  jobs x (160MB + cap).
+- Still open: the 7am load, a strong root model over a cheap
   sub-model.
 
 **S1 is the main risk.** One write-up reports RLM sub-calls running synchronously, so a 100-chunk scan
