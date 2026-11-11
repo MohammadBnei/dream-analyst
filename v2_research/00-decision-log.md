@@ -654,3 +654,35 @@ Linux memory behaviour, the 7am load.
 - About 1.2M tokens spent on the two comparisons.
 
 **Closes.** The strong-root question left open by D24 and D25. Still open: the 7am load.
+
+## 2026-11-11 · D27 — Fils, scènes and voice pulled into the skeleton
+
+**Decided.** Enki chose it after the first test on his Android phone: the beats were tagged
+correctly, but the agent never pulled the thread.
+- Fils are built now, in the Discord model of mockup 11: a conversation anchored to a beat. The
+  agent opens fils with a question; the dreamer opens one by tapping a beat. Conversation only:
+  a fil emits no diff yet.
+- The agent's questions are free follow-up. They may ask about what was not said, not only about
+  what was.
+- A separate model call, not the narration call. The model is `fil.model`, default Haiku 5.5.
+- The agent never opens a fil while two of its own are still waiting on the dreamer, and only on
+  a beat with no fil.
+- Scènes, coupes franches and trous come from the narration call itself and land silently.
+  A coupe needs a reason; in doubt, none.
+- Voice is built against ukubi-stt (chunked, text into the input zone, explicit send), and is
+  off until deploy: no STT token on the dev machine.
+
+**Rejected.**
+- Relance as an input hint or a line under the beat: the fil already holds the conversation.
+- Open-only questions: Enki chose to let the agent pull harder.
+- One question per beat, and no cap: a questionnaire at 4am, or a pile-up.
+
+**Cost accepted.**
+- Free follow-up can plant what was never dreamt. Nothing in the fil writes to the récit yet,
+  which limits the damage to the conversation.
+- Every fil call sends the whole dream and all its fils, unbounded.
+- Coupes and trous ride on flash-lite's judgement with no measurement yet.
+- Mic capture and the fil prompts are untested on a real night.
+
+**Closes.** Whether the agent relances in narration: it does, through fils. Still open: fil
+diffs (« Appliquer »), doute, fils on trous, scènes and rêve as anchors.
