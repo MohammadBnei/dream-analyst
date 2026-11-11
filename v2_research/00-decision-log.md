@@ -686,3 +686,30 @@ correctly, but the agent never pulled the thread.
 
 **Closes.** Whether the agent relances in narration: it does, through fils. Still open: fil
 diffs (« Appliquer »), doute, fils on trous, scènes and rêve as anchors.
+
+## 2026-11-11 · D28 — What a fil adds becomes a new beat, not a rewrite
+
+**Decided.** Enki chose it after the hands-on QA of fils and diffs.
+- When the dreamer's answer in a fil corrects or clarifies the beat, the agent proposes a
+  rewrite of that beat. When it tells something that happened, the agent proposes a new beat
+  right after it. Accepting inserts the beat and renumbers the dream.
+- A rewrite that drops a hedge the dreamer used (« je crois », « peut-être »…) is discarded by
+  the server, whatever the model wrote.
+- The agent never states as fact a move, place or event the dreamer did not say.
+- Narration receives the dreamer's lexique and reuses its kind and label for the same thing.
+  Émotion is a feeling only; action is one striking act per beat at most.
+
+**Why.** QA on `e3edc05`: « Elle reste silencieuse… » was folded into the previous beat;
+« je crois que c'est la femme » became a firm statement; « bateau » was a symbole in one dream
+and a lieu in the next, so the recurrence count split; « calme » of the sea was an émotion.
+Rerun on `3341af9`/`8d5bc94`: the new event became its own beat in place, the hedge stayed,
+« bateau » and « mer » counted ×2 across dreams.
+
+**Cost accepted.**
+- An inserted beat cannot be undone from the historique yet.
+- A kept hedge can read clumsily (« interrogée par une femme, je crois que c'est la femme… »).
+- The lexique is capped at 150 entries per call and sent on every beat.
+- One QA scenario, one tester, typed without accents.
+
+**Closes.** The rewrite-or-new-beat question from the QA. Still open: reversing an insert,
+the agent's own message restating a hedge as fact.
