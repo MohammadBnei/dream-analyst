@@ -1,6 +1,6 @@
 # Dreamer v2 — build plan
 
-Living document. Last rewrite: 2026-11-11. Decisions behind it: D17–D25 in `00-decision-log.md`.
+Living document. Last rewrite: 2026-11-11. Decisions behind it: D17–D26 in `00-decision-log.md`.
 
 The plan runs from today's V1 to a public v2: a clean rewrite covering narration, interpretation and
 exploration, built solo with coding agents, with no deadline. Milestones are ordered by what proves
@@ -327,7 +327,9 @@ Each spike answers one question with a number. All are throwaway code.
 - Containment probes held; start-up is 1s with the compile cache and leaves the latency path with
   a warm pool of one-job children.
 - Beats: one direct call beats the REPL, p95 1.45s against 2.85s with gemini-3.5-flash-lite, at
-  equal accuracy. Reasoning off matters more than model choice.
+  equal accuracy. Reasoning off matters more than model choice. Since then OpenRouter refuses
+  reasoning off for that model; M2 sends effort minimal, and live beats on the real corpus reached
+  p95 2.3s (2026-11-11).
 - Corpus questions: the REPL wins at 400 dreams (0.74–0.75 against 0.44–0.63) and ties or loses at
   100. It needs parallel sub-calls, a visible budget and a batching `classify` helper; without them
   it lost to its own budget.
@@ -361,10 +363,11 @@ The thinnest thing that crosses every boundary, on real infrastructure. Order (D
 - [ ] Each store's encryption at rest and retention written down.
 - [ ] Flutter: speak, see text in the input zone, send, see a raw beat, offline included. STT runs
       on the server until M8 (D25).
-- [ ] Go API: idempotent write, operation row, stream to the client. S3's fixtures are its tests.
-- [ ] One narration job: a direct call attaches one symbol through the diff API.
-- [ ] One corpus job: the REPL answers one question in the sandbox. Measure the 7am load and a
-      strong root over a cheap sub-model here.
+- [x] Go API: idempotent write, operation row, stream to the client. S3's fixtures are its tests.
+- [x] One narration job: a direct call attaches symboles through the diff API. Live on 3 real
+      dreams: 29 of 30 beats tagged, p95 2.3s, 1 of 106 items dropped by the quote check.
+- [x] One corpus job: the REPL answers one question in the sandbox. Strong root measured (D26:
+      Sonnet root, haiku sub-calls). The 7am load is still to measure.
 - [ ] Erase a dream on every surface, with tombstone.
 - [ ] Nocturne tokens ported to Flutter.
 
