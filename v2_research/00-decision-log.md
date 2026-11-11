@@ -771,3 +771,29 @@ symbole) against rule 5 and the mockups' « note point de vue », so it was cut.
 - Portée widening by speech (« ça vaut pour toute la scène ») is not built.
 - Opening a fil now takes a tap on a small target, or an aim then « ouvrir le fil ».
 - Untested on a real night.
+
+## 2026-11-12 · D31 — Hypothesis: a trou is filled by speaking to it, not by a fil
+
+**Hypothesis, not decided.** Taken in the autonomous build cycle, after a doubt review of the
+first plan for this slice. Only Enki promotes it.
+- A trou can be aimed, like a beat (D30). What the dreamer says there becomes a Say. The agent
+  proposes a new beat right after the trou, or « rien à changer », never a rewrite. Accepting
+  the proposal fills the trou, and the trou leaves the récit.
+- Trous have no fils, and no doute hangs on a trou.
+- A beat inserted from a proposal is marked as an insert. Narration never marks a trou on the
+  gap the dreamer just filled.
+- Ordre incertain is not built in this cycle.
+
+**Rejected.**
+- Fils on trous. The agent's reply always ends with a question, so a filled trou left an
+  orphaned fil still « waiting ». It counted toward the two-fil cap and starved relance.
+  It also shared the pending slot and the refusal count of the beat before the trou, against
+  D19.
+- An ordre-incertain marker guarded by words like « avant », « après », « peut-être ». Those
+  appear in nearly every beat, so the guard did not guard. A doubt said as an afterthought beat
+  would also pair the wrong two beats.
+
+**Cost.**
+- The agent never asks about a trou on its own. Relance stays on beats.
+- A trou cannot be talked about, only filled or left.
+- Uncertain order, rule 2's other shown-not-resolved object, is still missing.
