@@ -797,3 +797,37 @@ first plan for this slice. Only Enki promotes it.
 - The agent never asks about a trou on its own. Relance stays on beats.
 - A trou cannot be talked about, only filled or left.
 - Uncertain order, rule 2's other shown-not-resolved object, is still missing.
+
+## 2026-11-12 · D32 — Hypothesis: work over budget waits, and an added beat can be taken back
+
+**Hypothesis, not decided.** Taken in the autonomous build cycles, each after a doubt review.
+Only Enki promotes it.
+- **Deferral.** Over a daily quota, narration, fil replies and corpus questions wait for the
+  next quota day instead of being dropped. Relance is skipped, so a question meant for 1am
+  never arrives the next afternoon. A Say still answers « rien à changer ».
+- **Quota day.** It rolls over at 12:00 Paris time, so one night's capture falls within one
+  quota day.
+- **Fallback.** On 429, 5xx, a timeout, or no endpoint meeting the no-retention routing, a call
+  retries once on a per-kind fallback model. The fallback must be on the allowlist and takes
+  one quota slot for the request.
+- **Undo of an added beat.** An accepted insert can be undone from the historique, but only
+  while nothing the dreamer made sits on that beat: a revision, a fil, a doute, a Say, or a
+  fil or doute on a symbole found only there. When the undo is refused, the reason is shown.
+  What the agent made on the beat is undone with it. The trou the insert filled does not come
+  back.
+
+**Rejected.**
+- A visible marker for deferred work, as a new op type. It would stop every older phone's sync
+  the moment a quota is hit. Its wording would leak the budget.
+- Daily token caps for narration, fils and Says. A single call bigger than the cap would be
+  deferred forever.
+- Treating truncation, 400 or 402 as fallback triggers.
+- The app's own copy of the server's undo-refusal checks. It disagreed with the server for
+  recurring symboles. The app now shows the server's reason instead.
+
+**Cost.**
+- Nothing tells the dreamer that annotations are waiting until tomorrow.
+- A failed primary call still costs latency before the fallback.
+- An undone beat's trou is lost.
+- Ordre incertain, « je ne sais plus » on an empty fil, and 48dp chips are not built.
+- Everything was judged against fakes and short emulator QA, never on a real night.
