@@ -1,6 +1,6 @@
 # Dreamer v2 — build plan
 
-Living document. Last rewrite: 2026-11-11. Decisions behind it: D17–D29 in `00-decision-log.md`.
+Living document. Last rewrite: 2026-11-11. Decisions behind it: D17–D32 in `00-decision-log.md`.
 
 The plan runs from today's V1 to a public v2: a clean rewrite covering narration, interpretation and
 exploration, built solo with coding agents, with no deadline. Milestones are ordered by what proves
@@ -451,15 +451,24 @@ Built in the skeleton (D27, D28) on beat-only anchors; each slice moves to the D
       thing's kind and label (D28).
 - [x] Diffs: silent additive, proposed modification (a rewrite, or a new beat after, D28),
       base-version check. Hedges and the dreamer's words are kept by the host.
-- [ ] Cliquer vise, parler modifie: the composer's three aim states.
-- [x] Fils on a beat, opened by the agent's relance or the dreamer's tap; a fil can propose a diff.
-- [ ] Fils on scène, symbole and rêve, through the anchor (D29). Fils on trous are still open (D27).
+- [x] Cliquer vise, parler modifie (D30, hypothesis): a tap aims a beat, a scène, a symbole, the
+      rêve or a trou; a sentence aimed at a beat or a trou is a Say answered by a proposal or
+      « rien à changer »; aimed elsewhere it joins that anchor's fil. A scène aim does not yet
+      apply to all its beats; portée widening by speech is not built.
+- [x] Fils on a beat, opened by the agent's relance or from the beat's count; a fil can propose a
+      diff.
+- [x] Fils on scène, symbole and rêve, through the anchor (D29). Trous have no fils: a trou is
+      filled by speaking to it (D31, hypothesis).
 - [x] Historique with compensating reversal; « je ne sais plus » becomes a doute.
-- [ ] Still open (D28): undoing an inserted beat; the agent's own message restating a hedge as
-      fact. A revised beat is not re-narrated yet.
+- [x] Undoing an inserted beat, refused while anything the dreamer made sits on it (D32,
+      hypothesis); a revised beat is re-narrated. Still open: the agent's own message restating
+      a hedge as fact; « je ne sais plus » on a fil with no message yet.
 - [ ] Vu behind a flag, with the pre-generation sexual-content check and its four states.
-- [ ] Hidden budgets and quiet degrade. Built: per-user daily call quotas that skip quietly.
-      Missing: the degrade ladder, budgets per tier, a cap on narration and fil tokens.
+- [ ] Hidden budgets and quiet degrade. Built (D32, hypothesis): per-user daily call quotas with
+      a quota day rolling at 12:00 Paris; over quota, narration, fil replies and corpus wait for
+      the next day, relance is skipped; a per-kind fallback model on provider failures. Missing:
+      the smaller-step rung of the ladder, budgets per tier, token caps for narration and fils,
+      any sign that work is waiting.
 - [ ] End-of-narration and wake-up entry, designed from the judged scenario.
 - [ ] The judged narration scenario: named dreamer, night, screen, with yes or no criteria. Still
       unwritten; M3's gate cannot be judged without it.
