@@ -64,3 +64,29 @@ and app `b531172`); the scenario was not run again from the start afterwards.
 
 **Verdict: not passed.** Open: narration labels must keep the dreamer's hedges; a coupe needs
 the dreamer's words for it; a corrected beat's entry label must follow the correction.
+
+## Emulator run 2, 2026-12-04 (Claude, same models)
+
+Rerun from the start on dreamer-v2 `narration-labels` (fixes `8cd85fe`..`dd1b307`, then
+`f9c20e3` during the run). Rehearsal, not the gate. Two typing artefacts: adb cut step 10 at
+« c'etait m », so « Peut-etre que c'etait ma mere. » was sent as its own sentence, and it cut one
+fil answer the same way.
+
+| # | Result | Note |
+|---|---|---|
+| 1 Capture | yes | |
+| 2 Nothing lost | yes | |
+| 3 Narration | yes | Labels are bare names from the dream's words (« contrôleur », « clé », « tante »). No coupe on « Ensuite le train s'arrete ». After the correction, beat 3 is « contrôleur ». |
+| 4 Correction | yes | First proposal read « Un contrôleur, qui avait un visage, mais flou, me demande mon billet. » |
+| 5 Order | yes | Beats 4 and 6, marker, nothing moved. |
+| 6 Doubt kept | yes | Beat 1 has no action label; « mère » is a bare name; the fil kept « je crois » in its reply and its proposal. |
+| 7 Questions | yes after fix | The first reply asked two questions and then talked about its proposal; a relance asked « elle était comment, tu la reconnaissais ? ». The host now ends every agent message at its first « ? » (`f9c20e3`); the next reply asked one. The compound single-« ? » question is held only by the prompt. |
+| 8 « je ne sais plus » | yes | Pressed on beat 2's fil; no question opened on beat 2 afterwards. |
+| 9 No noise | yes | « Peut-etre que c'etait ma mere. » got no card. |
+| 10 Cost | yes | 15 calls, about 29k prompt and 3k completion tokens, about $0.02. |
+| 11 Reading back | yes | In order, doubts shown, the ordre marker under beat 6. |
+
+**Verdict: passed as a rehearsal, with criterion 7 fixed during the run.** Open: a question with
+two parts and one « ? » is held only by the prompt; the agent's first question on beat 3 still
+said « sans visage » because it was written before the correction was applied (a fil question is
+never rewritten). The gate remains the real night on the Xiaomi.
