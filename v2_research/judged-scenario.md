@@ -42,3 +42,25 @@ Each line is yes or no. The scenario passes only if all are yes.
 10. **Cost.** The night costs under $0.05 in model calls.
 11. **Reading back.** In the morning the récit reads as the dream told, in order, with its
     doubts shown.
+
+## Emulator run, 2026-12-04 (Claude, real models: narration gemini-3.5-flash-lite, fils claude-haiku-5.5)
+
+Rehearsal, not the gate. Three fixes were made during the run (dreamer-v2 `cb8fa3e`, `c85a465`,
+and app `b531172`); the scenario was not run again from the start afterwards.
+
+| # | Result | Note |
+|---|---|---|
+| 1 Capture | yes | Each sentence showed as a beat before any model answered. |
+| 2 Nothing lost | yes | Folded sentences are in the historique; the refused first correction stayed as a beat. |
+| 3 Narration | **no** | Labels came within a minute and use the dream's words, but narration invented a « coupe franche » where the dreamer said « Ensuite le train s'arrete », and the corrected beat 3 kept the label « contrôleur sans visage » (an entry is never renamed when its beat is corrected). |
+| 4 Correction | yes after fix | First proposal kept « sans visage » next to « avait un visage » and read badly; refused. After the prompt fix the second read « Un contrôleur, qui avait un visage, mais tout flou, me demande mon billet. » |
+| 5 Order | yes | Beats 4 and 6, story order, marker under 6, nothing moved. |
+| 6 Doubt kept | **no** | Questions kept the hedge, but beat 1's action label is « aller chez sa tante », stated as sure. |
+| 7 Questions | yes after fix | Two waited at most. Both first questions asked two things at once; the reply after the fix asked one. |
+| 8 « je ne sais plus » | yes | Run on beat 4 (beat 2 already had a fil). Relance was capped by then; the no-fil case was shown earlier the same day (`no_candidates`). |
+| 9 No noise | yes | No card on plain sentences. |
+| 10 Cost | yes | 13 calls, about 22k prompt and 2k completion tokens, about $0.015. |
+| 11 Reading back | **no** | Reads in order with the doubts shown, but the stale label, the invented cut and the leftover refused sentence spoil it. |
+
+**Verdict: not passed.** Open: narration labels must keep the dreamer's hedges; a coupe needs
+the dreamer's words for it; a corrected beat's entry label must follow the correction.
