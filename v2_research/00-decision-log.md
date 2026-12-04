@@ -747,7 +747,7 @@ narration scenario M3's gate needs.
 
 ## 2026-11-11 · D30 — Hypothesis: a tap aims, the count opens the fil
 
-**Hypothesis, not decided.** Taken in the autonomous build cycle Enki asked for, after a
+**Promoted by D36.** Hypothesis taken in the autonomous build cycle Enki asked for, after a
 doubt review of the plan. Only Enki promotes it.
 - A tap on a beat, a scène header, a symbole chip or « le rêve » aims it; it never opens a
   screen (rule 6, mockups 7a and 7c). Tapping again releases. One target at a time.
@@ -774,7 +774,7 @@ symbole) against rule 5 and the mockups' « note point de vue », so it was cut.
 
 ## 2026-11-12 · D31 — Hypothesis: a trou is filled by speaking to it, not by a fil
 
-**Hypothesis, not decided.** Taken in the autonomous build cycle, after a doubt review of the
+**Promoted by D36.** Hypothesis taken in the autonomous build cycle, after a doubt review of the
 first plan for this slice. Only Enki promotes it.
 - A trou can be aimed, like a beat (D30). What the dreamer says there becomes a Say. The agent
   proposes a new beat right after the trou, or « rien à changer », never a rewrite. Accepting
@@ -800,7 +800,7 @@ first plan for this slice. Only Enki promotes it.
 
 ## 2026-11-12 · D32 — Hypothesis: work over budget waits, and an added beat can be taken back
 
-**Hypothesis, not decided.** Taken in the autonomous build cycles, each after a doubt review.
+**Promoted by D36.** Hypothesis taken in the autonomous build cycles, each after a doubt review.
 Only Enki promotes it.
 - **Deferral.** Over a daily quota, narration, fil replies and corpus questions wait for the
   next quota day instead of being dropped. Relance is skipped, so a question meant for 1am
@@ -834,7 +834,7 @@ Only Enki promotes it.
 
 ## 2026-12-04 · D33 — Hypothesis: the agent reads an un-aimed sentence as a correction or an order doubt, and proposes it
 
-**Hypothesis, not decided.** Taken in an autonomous build cycle, after a doubt review of the plan. Only Enki promotes it.
+**Promoted by D36.** Hypothesis taken in an autonomous build cycle, after a doubt review of the plan.
 - A sentence sent with nothing aimed still lands as a beat at once. The narration call, with no extra call, may read it as a correction of an earlier beat (« en fait la maison était bleue ») or as a doubt about the order of two beats.
 - Either way it is only a proposal, shown under the sentence. Appliquer on a correction rewrites the earlier beat and folds the sentence out of the récit; its words stay in the log. Appliquer on an order doubt writes an ORDRE INCERTAIN marker under the later beat, carrying the sentence verbatim and « avec le beat N »; the order is shown, never resolved (rule 2).
 - Undoing the revision or the marker from the historique brings the sentence back where it was told.
@@ -855,7 +855,7 @@ Only Enki promotes it.
 
 ## 2026-12-04 · D34 — Hypothesis: « je ne sais plus » needs no fil, and the agent never restates a doubt as sure
 
-**Hypothesis, not decided.** Taken in the same cycle. Only Enki promotes it.
+**Promoted by D36.** Hypothesis taken in the same cycle.
 - « je ne sais plus » shows in a fil screen before any message, and stops relance from opening a fil on that beat. A doute on a scène or a symbole does not stop relance (known limit).
 - The fil voice is told never to restate as sure what the dreamer doubts. A reply or relance that does is logged (`restated_hedge`) and posted unchanged; nothing is stripped until the logs show real cases.
 
@@ -864,3 +864,16 @@ Only Enki promotes it.
 ## 2026-12-04 · D35 — Decided: a scène aim keeps joining the scène's fil
 
 **Decided by Enki.** The 7c behaviour (a scène sentence sets a scène-wide portée) waits until portée is visible in the app (the reach display) and notes exist. Rewriting the scène's beats from a scène sentence was planned, then dropped after the doubt review showed a scène-wide remark would lead nowhere.
+
+## 2026-12-04 · D36 — Decided: D30–D34 promoted, with three changes
+
+**Decided by Enki**, after the geste slice passed emulator QA with real models.
+- D30, D31, D32, D33 and D34 move from hypothesis to decided. Their headings keep the word
+  « Hypothesis » as history; this entry is what promotes them.
+- **D30 changed:** an aim ends once one sentence is sent, and coming back from a fil ends it
+  too. In QA, an aim still on after a fil silently turned the next sentence into a Say.
+- **D32 changed:** a quiet « … demain » shows under a beat whose narration waits for the next
+  quota day. The app works it out from work that has no result yet; no new operation.
+- **D33 changed:** the order card shows the dreamer's sentence under « ordre incertain ? »
+  instead of repeating the reason.
+- D34 as built: `restated_hedge` logs are read after real nights before anything is stripped.
