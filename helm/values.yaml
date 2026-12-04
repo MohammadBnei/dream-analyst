@@ -17,7 +17,7 @@ service:
   port: 3000
 
 ingress:
-  hostname: dreamer.bnei.dev
+  hostname: dreamer-v1.bnei.dev
   middlewares:
     - name: sveltekit-cors
 
@@ -81,6 +81,7 @@ extraManifests:
           X-Forwarded-Proto: "https"
           X-Forwarded-Host: "{{ "{{ .Host }}" }}"
         accessControlAllowOriginList:
+          - "https://dreamer-v1.bnei.dev"
           - "https://dreamer.bnei.dev"
         accessControlAllowHeaders:
           - Content-Type

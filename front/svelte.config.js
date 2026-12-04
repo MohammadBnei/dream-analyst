@@ -17,7 +17,8 @@ const config = {
 		}),
 		csrf: {
 			// Dev origins are added by vite dev itself; never trust one in a prod build.
-			trustedOrigins: ['https://dreamer.bnei.dev']
+			// Both during the move to dreamer-v1 (dreamer.bnei.dev goes to dreamer-v2); drop the old one after.
+			trustedOrigins: ['https://dreamer-v1.bnei.dev', 'https://dreamer.bnei.dev']
 		}
 	},
 	extensions: ['.svelte']
