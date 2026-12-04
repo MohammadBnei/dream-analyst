@@ -470,7 +470,7 @@ Built in the skeleton (D27, D28) on beat-only anchors; each slice moves to the D
       the smaller-step rung of the ladder, budgets per tier, token caps for narration and fils,
       any sign that work is waiting.
 - [ ] End-of-narration and wake-up entry, designed from the judged scenario.
-- [ ] The judged narration scenario: named dreamer, night, screen, with yes or no criteria. Still
+- [ ] The judged narration scenario: written in `judged-scenario.md` (2026-12-04); emulator run by Claude, real night by Enki. Was
       unwritten; M3's gate cannot be judged without it.
 
 **Rules changed from the baseline:** rule 1 stands as explicit send, so slide 4a's cut on silence is
