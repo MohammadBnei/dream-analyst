@@ -831,3 +831,36 @@ Only Enki promotes it.
 - An undone beat's trou is lost.
 - Ordre incertain, « je ne sais plus » on an empty fil, and 48dp chips are not built.
 - Everything was judged against fakes and short emulator QA, never on a real night.
+
+## 2026-12-04 · D33 — Hypothesis: the agent reads an un-aimed sentence as a correction or an order doubt, and proposes it
+
+**Hypothesis, not decided.** Taken in an autonomous build cycle, after a doubt review of the plan. Only Enki promotes it.
+- A sentence sent with nothing aimed still lands as a beat at once. The narration call, with no extra call, may read it as a correction of an earlier beat (« en fait la maison était bleue ») or as a doubt about the order of two beats.
+- Either way it is only a proposal, shown under the sentence. Appliquer on a correction rewrites the earlier beat and folds the sentence out of the récit; its words stay in the log. Appliquer on an order doubt writes an ORDRE INCERTAIN marker under the later beat, carrying the sentence verbatim and « avec le beat N »; the order is shown, never resolved (rule 2).
+- Undoing the revision or the marker from the historique brings the sentence back where it was told.
+- Guards in code: a correction keeps every hedge the sentence carries and every word the dreamer said; a pure addition is never read as a correction unless the sentence opens with a correction marker; an order doubt must name both beats through their symboles (or « ça » / « c' » for the beat just before). Narration never replaces a card already waiting. A sentence is classified once.
+- Op version 6. Deploy the app before the server, since narration emits version-6 operations on its own; `narration.geste = off` holds the server back.
+
+**Rejected.**
+- A word guard on « avant », « après », « peut-être » (D31).
+- A silent order marker: it pairs the wrong beats unseen.
+- A separate classification call: one more call per beat and a new quota key.
+- Keeping the afterthought beat after a correction: the récit would say it twice and the dreamer could not remove it.
+
+**Cost.**
+- A correction of a beat more than 8 beats back stays a beat (narration's context window).
+- A trou marked before a folded sentence can stay.
+- A phone on version 5 stops syncing at the first proposal and must upgrade.
+- Judged against fakes and reviews only; emulator QA with real models is still to run.
+
+## 2026-12-04 · D34 — Hypothesis: « je ne sais plus » needs no fil, and the agent never restates a doubt as sure
+
+**Hypothesis, not decided.** Taken in the same cycle. Only Enki promotes it.
+- « je ne sais plus » shows in a fil screen before any message, and stops relance from opening a fil on that beat. A doute on a scène or a symbole does not stop relance (known limit).
+- The fil voice is told never to restate as sure what the dreamer doubts. A reply or relance that does is logged (`restated_hedge`) and posted unchanged; nothing is stripped until the logs show real cases.
+
+**Rejected.** Stripping restated sentences: the doubt review found it removed good sentences and missed the common French order (hedge after the claim).
+
+## 2026-12-04 · D35 — Decided: a scène aim keeps joining the scène's fil
+
+**Decided by Enki.** The 7c behaviour (a scène sentence sets a scène-wide portée) waits until portée is visible in the app (the reach display) and notes exist. Rewriting the scène's beats from a scène sentence was planned, then dropped after the doubt review showed a scène-wide remark would lead nowhere.

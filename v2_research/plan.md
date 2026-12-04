@@ -445,8 +445,8 @@ Built in the skeleton (D27, D28) on beat-only anchors; each slice moves to the D
 
 - [x] Beats, scènes, coupes franches and trous, placed by the narration call, silently. A coupe
       needs a reason.
-- [ ] Uncertain order.
-- [ ] Agent classification: dimension, operation and intent, within budget.
+- [x] Uncertain order (D33, hypothesis): proposed by narration from an un-aimed sentence naming both beats, shown as a marker, never resolved.
+- [x] Agent classification of an un-aimed sentence (D33, hypothesis): récit, correction or order doubt, in the narration call; corrections and doubts are proposals; the sentence folds on accept. Built 2026-12-04, branch `geste`, emulator QA with real models pending.
 - [x] Symboles: five categories, portée, déduit, counts across dreams; the lexique keeps a known
       thing's kind and label (D28).
 - [x] Diffs: silent additive, proposed modification (a rewrite, or a new beat after, D28),
