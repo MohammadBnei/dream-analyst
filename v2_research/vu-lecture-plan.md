@@ -72,7 +72,8 @@ bucket, so they do not wait on the founder's infra merge (slice 0). Slice 6a can
 | 3b | ukubi-ui mermaid in the same viewer: web via mermaid.js, Flutter via a webview with mermaid bundled offline | ukubi-ui | 3a |
 | 4 | Vu app: the « voir cette scène » offer and the count left for regular users, image item at the scène, the four states, the abstract mark, bytes fetched on view and cached in app files (deleted on DreamErased), the image card (Appliquer / Non) and historique undo | dreamer-v2 app | 2, 3a |
 | 5 | Agent sight: the image job reads the first version of each scène with vision and stores a note; relance may ask one « vu · d'après l'image » question per scène; a Say aimed at an image | dreamer-v2 server, app | 4 |
-| 6a | Lecture chat: a lecture fil on the rêve, started when the close job ends (paused if a new beat reopens the dream), and from the menu; reuses the fil reply job | dreamer-v2 server, app | — |
+| 6a | ~~Lecture chat~~ (built in dreamer-v2 #16, replaced by 6a′ per D38):  a lecture fil on the rêve, started when the close job ends (paused if a new beat reopens the dream), and from the menu; reuses the fil reply job | dreamer-v2 server, app | — |
+| 6a′ | Lecture as three blocks (D38): « Les images », « La lecture », « Pour toi », one per tap after the recap; per-block reactions (ça me touche / non) and replies that steer the next blocks; narration nudges every 2–3 lines | dreamer-v2 server, app | 6a |
 | 6b | Noyaux: span anchor (beat id plus a verbatim quote, checked like D24), noyau state, four receptions, the refusal key on anchor plus symbole and the second-refusal stop | dreamer-v2 server, app | 6a |
 | 6c | Synthèse: its table, operations, the document view, writes from accepted noyaux | dreamer-v2 server, app | 6b |
 | 8 | Visual memory: traits and portrait per lexique entry, variants, symbole sheet, fed to prompts (portrait as a reference image) and to the reading | dreamer-v2 server, app | 5, 6b |

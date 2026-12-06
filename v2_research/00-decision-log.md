@@ -912,3 +912,19 @@ dream; a per-scène image cap; a reading with a fixed length.
 
 **Cost accepted.** D19 asked for zero-retention terms before Vu; Venice states no retention but
 is not a signed contract, accepted for the private alpha. Dream text reaches one more vendor.
+
+## 2026-12-06 · D38 — Decided: the reading is three blocks, not a chat; the agent nudges every 2–3 lines
+
+**Decided by Enki** after using the lecture chat (dreamer-v2 #16, APK 0.4.0) on a real dream: « nice to use », but the
+Jungian interview « feels like a chatbot with a psy », which does not fit this app. « We want the user to push the dream,
+then to feel the interpretation and have it in blocks. »
+- **Three blocks**, V1's three parts: « Les images » (the dream's key symbols, one line each), « La lecture » (the Jungian
+  reading, linked to past dreams and recurring symbols), « Pour toi » (one reflection or question to carry).
+- **One per tap.** The first block appears after the fin du rêve recap; « suite » reveals the next.
+- **Steering.** Under a block the dreamer can react in one tap (ça me touche / non) or reply in full. Reactions and
+  replies steer the blocks that follow; a reply gets one short answer.
+- **Narration nudges.** While the dream is told, the agent gently pushes or pulls the thread about every 2–3 lines, never
+  more than one question waiting, quiet while the dreamer is clearly mid-flow.
+
+**Replaces** the chat shape of D37's lecture. Noyau cards (6b) become the per-block reactions; the synthèse (6c) is fed by
+what touched.
