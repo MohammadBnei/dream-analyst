@@ -896,6 +896,10 @@ table and the slices are in `vu-lecture-plan.md`.
 - Also recorded: « fin du rêve » (dreamer-v2 #13) ends the telling by the menu or a whole
   phrase, and posts a recap in the rêve fil.
 
+**Amends D18 (2026-12-06, Enki).** All sexual imagery stays banned by default, but an admin
+can turn image moderation off for a specific account. Sexual content involving a minor, or
+with any doubt about age, stays banned for every account.
+
 **Reopens p1 (D12).** The reading as a chat overrides rule C (the dreamer writes once, at the
 question finale), the announced duration and the progress bar that passer never moves back.
 

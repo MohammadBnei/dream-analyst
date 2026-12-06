@@ -93,6 +93,16 @@ on such a dream reads its beats).
    re-flagged. Reversing restores the previous version; undoing the first image dismisses it
    so narrate does not remake it at once. Two refused versions stop automatic refinement of
    that scène; the dreamer can still ask.
+   **Per-account override (founder, 2026-12-06):** an admin can turn image moderation off
+   for a specific account. Off means sexual content and nudity between adults are drawn, the
+   scène is not made abstract for them, and Venice `safe_mode` is off for that account's
+   calls. **The minors check never turns off**: a minor in a sexual or vulnerable scène, or
+   any doubt about age, stays abstract for every account; sexual violence stays abstract too
+   unless the founder decides otherwise. The flag lives on the account
+   (`account_setting.image_moderation`, default on), is set only by an admin (authentik group
+   `platform-admins`, through an admin RPC, never from the app's own settings), and every
+   change is logged with who and when. Venice models that refuse or black out adult content
+   still do; the override picks a model that allows it.
 7. Every running image job rechecks erasure before it writes, and deletes its own upload if
    the dream is gone.
 8. Quota: each call has its own key (classifier, prompt, image, vision). Over quota, images
