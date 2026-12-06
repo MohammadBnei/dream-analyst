@@ -877,3 +877,27 @@ Only Enki promotes it.
 - **D33 changed:** the order card shows the dreamer's sentence under « ordre incertain ? »
   instead of repeating the reason.
 - D34 as built: `restated_hedge` logs are read after real nights before anything is stripped.
+
+## 2026-12-06 · D37 — Decided: Vu while the dream is told, and the reading as a chat
+
+**Decided by Enki** in seven interview rounds, to test the whole product end to end. The full
+table and the slices are in `vu-lecture-plan.md`.
+- **Vu changes from mockup 3b:** images are made while the dream is told, one per scène,
+  updated in place, for the agent's visual sense as much as the dreamer's. A correction made
+  from an image changes the récit (proposed) and the image. Changes after the first image
+  follow the text rules.
+- **House style:** « pastel onirique », one style for every dream; mood moves light and
+  colour inside it.
+- **Route:** Venice, private models only; a cheap model during the telling, high quality
+  offered at the end of the reading, 20 a month. A sexual-content hit gives an abstract image.
+- **Visual memory:** a person or place keeps confirmed traits and a portrait, with variants.
+- **Lecture:** starts by itself after the fin du rêve recap, and from the menu on any dream;
+  all four receptions; a chat that ends when the dreamer leaves or says so.
+- Also recorded: « fin du rêve » (dreamer-v2 #13) ends the telling by the menu or a whole
+  phrase, and posts a recap in the rêve fil.
+
+**Rejected.** Waiting for the end of narration before any image (mockup 3b); a style chosen per
+dream; a per-scène image cap; a reading with a fixed length.
+
+**Cost accepted.** D19 asked for zero-retention terms before Vu; Venice states no retention but
+is not a signed contract, accepted for the private alpha. Dream text reaches one more vendor.
