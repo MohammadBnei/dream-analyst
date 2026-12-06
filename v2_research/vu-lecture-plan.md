@@ -41,42 +41,66 @@ we can start testing the full end to end product".
 ## Slices
 
 One PR per repo per slice, fresh review, green CI, a hands-on emulator look before merging
-anything the founder sees. Server before app. The first five slices make images testable end
-to end; the reading follows.
+anything the founder sees. Server before app. Vu ships behind the `vu.enabled` setting, off
+until an APK that knows the new operations is out (operation version 7; an older APK stops
+syncing at the first unknown op, D33). Slices 1–2 build against a fake provider and a dev
+bucket, so they do not wait on the founder's infra merge (slice 0). Slice 6a can start now.
 
 | # | Slice | Repo | Needs |
 | --- | --- | --- | --- |
-| 0 | Venice route on llm-gateway-private for dreamer: image generation, the vision model; zero-retention terms written down | infra-bootstrap (founder merges) | — |
-| 1 | Image store: S3 bucket on Garage, per-user encryption key (erasure = delete the key), signed short-lived URLs on the sync stream | dreamer-v2 server, infra | 0 |
-| 2 | Vu server: `scene_image` versions, job kind `image` (prompt writer + sexual check + generation), triggered by narrate when a scène gains something to see; first version silent, later ones as an image diff; daily image quota; ops on the sync stream | dreamer-v2 server, proto | 1 |
-| 3 | ukubi-ui viewer: one-tap full screen for images and mermaid, Flutter and web, fixtures | ukubi-ui | — |
-| 4 | Vu app: image item in the flow, the four states (prêt, en cours, en file, échec), the abstract mark, the viewer, the image avant / après card and historique undo | dreamer-v2 app | 2, 3 |
-| 5 | Agent sight: vision read after an image is ready when the agent asks for it; questions marked « vu · d'après l'image »; a Say aimed at an image yields a récit proposal and a new image | dreamer-v2 server, app | 4 |
-| 6 | Lecture server: vocabulary first (the 21 terms, noyau versus hypothèse), lecture job and chat, noyau proposals on spans, receptions, refusal rules, synthèse writes, start after the fin recap and from the menu | dreamer-v2 server, proto | — |
-| 7 | Lecture app: the lecture state of the document (p1 rule A), noyau card, four receptions, synthèse view, ending by leaving or deciding | dreamer-v2 app | 6 |
-| 8 | Visual memory: traits and portrait per lexique entry, variants, symbole sheet, fed to prompts and to the reading | dreamer-v2 server, app | 5, 6 |
-| 9 | HQ at the end of the reading: the scènes it touched most, 20 per month | dreamer-v2 server, app | 2, 7 |
-| 10 | Sketches: photo or gallery aimed at a scène, vision read, seed for the image | dreamer-v2 app, server | 5 |
-| 11 | Web viewer adopted in the game and fleet | ukubi-game, agent-fleet | 3 |
+| 0 | Venice route on llm-gateway-private for dreamer: passthrough for image generation and edits, the vision model on the chat route, private models only | infra-bootstrap (founder merges) | — |
+| 1 | Image store: S3 bucket on Garage, **per-dream** key (erasing a dream or the account deletes its keys and objects), an object tombstone and a sweeper, an authenticated fetch endpoint that streams decrypted bytes | dreamer-v2 server, infra | — |
+| 2 | Vu server: scènes flagged `wants_image` by narrate, one `image` job per dream working through flagged scènes, separate safety classifier, prompt writer, image client (binary replies, its own timeout), `scene_image` versions with their own ops, quota keys | dreamer-v2 server, proto | 1 |
+| 3a | ukubi-ui image viewer: one-tap full screen, takes bytes, Flutter and web | ukubi-ui | — |
+| 3b | ukubi-ui mermaid in the same viewer: web via mermaid.js, Flutter via a webview with mermaid bundled offline | ukubi-ui | 3a |
+| 4 | Vu app: image item at the scène, the four states, the abstract mark, bytes fetched on view and cached in app files (deleted on DreamErased), the image card (Appliquer / Non) and historique undo | dreamer-v2 app | 2, 3a |
+| 5 | Agent sight: the image job reads the first version of each scène with vision and stores a note; relance may ask one « vu · d'après l'image » question per scène; a Say aimed at an image | dreamer-v2 server, app | 4 |
+| 6a | Lecture chat: a lecture fil on the rêve, started when the close job ends (paused if a new beat reopens the dream), and from the menu; reuses the fil reply job | dreamer-v2 server, app | — |
+| 6b | Noyaux: span anchor (beat id plus a verbatim quote, checked like D24), noyau state, four receptions, the refusal key on anchor plus symbole and the second-refusal stop | dreamer-v2 server, app | 6a |
+| 6c | Synthèse: its table, operations, the document view, writes from accepted noyaux | dreamer-v2 server, app | 6b |
+| 8 | Visual memory: traits and portrait per lexique entry, variants, symbole sheet, fed to prompts (portrait as a reference image) and to the reading | dreamer-v2 server, app | 5, 6b |
+| 9 | HQ at the end of the reading: the scènes it touched most, 20 a month (a monthly sum over the daily quota rows) | dreamer-v2 server, app | 2, 6a |
+| 10 | Sketches: photo or gallery aimed at a scène, EXIF stripped, safety check on the vision read, seed for the image | dreamer-v2 app, server | 5 |
+| 11 | Web viewer adopted in the game and fleet (with the interaction rethink) | ukubi-game, agent-fleet | 3b |
 | 12 | End-to-end QA on the emulator with real models, one real night | all | 4–9 |
 
-The game and fleet adoption (11) waits for the interaction rethink unless the founder says
-otherwise; the web component ships in slice 3 regardless.
+Out of this plan, listed so nobody assumes them: rule E's writes into symbole and lexique
+counts beyond the synthèse, résonance marks, trajectoire, the microphone on « ça me touche »,
+and the M4 corpus import (V1 dreams seeded today may have no scènes; a reading from the menu
+on such a dream reads its beats).
 
 ## How an image is made (slice 2)
 
 1. Narrate commits beats. When a scène gains a place, a figure, an object, light or colour,
-   narrate sets `wants_image` on the scène (its existing call, no extra model call).
-2. A job `image` per (user, dream, scène), coalesced like the other jobs, so a burst of beats
-   makes one image.
-3. The prompt writer (a cheap text model) reads the scène's beats, the visual memory of the
-   people and places in it, and the house style, and returns `{prompt, mood, sexual: bool}`.
-   The dreamer's hedges stay hedges: what the récit does not say, the prompt leaves vague.
-4. `sexual: true` makes the prompt an abstract mood image and sets the mark.
-5. Generation on the cheap model; the bytes go to the image store; a `scene_image` version is
-   written; an operation tells the app.
-6. The first version applies at once. A later version is a diff of kind `image` that waits
-   for Appliquer, the same card as text.
+   narrate sets `wants_image` on the scène in its existing call.
+2. One `image` job per (user, dream), coalesced like the other kinds; it works through every
+   flagged scène.
+3. **Safety first, on the source text.** A classifier call reads the scène's beats and
+   returns: sexual content, nudity, sexual violence or abuse, a minor in a vulnerable scene.
+   A parse failure, a truncation or a refusal counts as a hit (fail closed). A hit is
+   **sticky for the scène**: every later version, HQ, portrait and sketch seed there stays
+   abstract, and the abstract prompt is built by the server from a mood enum, so none of the
+   scène's words reach Venice. No vision read of an abstract image.
+4. Otherwise the prompt writer reads the beats, the visual memory of the people and places in
+   the scène, and the house style, and returns the prompt. Hedges stay hedges.
+5. Generation with `safe_mode` on as a second net: a blurred result becomes the abstract
+   image. Every version stores its prompt, seed and model, so a lost object is re-rendered.
+6. `scene_image` versions carry their own status and operations (`ImageProposed`,
+   `ImageResolved`); only the card UI is shared with text diffs, whose table is per beat. The
+   first version applies at once; later ones wait for Appliquer. One pending version per
+   scène, a newer one marks the pending one stale. The base check is a hash of the scène's
+   beats when the prompt was written: if they changed, the result is dropped and the scène
+   re-flagged. Reversing restores the previous version; undoing the first image dismisses it
+   so narrate does not remake it at once. Two refused versions stop automatic refinement of
+   that scène; the dreamer can still ask.
+7. Every running image job rechecks erasure before it writes, and deletes its own upload if
+   the dream is gone.
+8. Quota: each call has its own key (classifier, prompt, image, vision). Over quota, images
+   **wait** for the next quota day like narration (D32).
+
+A Say aimed at an image picks a beat in the scène and proposes a revision or an insert, run
+through the safety check; the image is remade only when that proposal is accepted. A scène
+dropped by an edit takes its image with it; undoing the edit brings both back.
 
 ## Venice: what it offers (checked 2026-12-06, docs.venice.ai and live calls)
 
@@ -104,10 +128,16 @@ otherwise; the web component ships in slice 3 regardless.
   or falls back to a dedicated route; budgets for images stay in dreamer (the daily quota and
   the 20 HQ a month).
 
-## Open, to settle in the doubt round
+## Open
 
-- Image storage: Garage holds only one replica today (rf1). Is that acceptable for dream
-  images in the alpha, given erasure works by deleting the per-user key?
-- Cost per dream at the cheap tier: about 3–6 scènes with refinements at $0.01, plus a vision
-  read now and then: under $0.15 a dream.
-- The reading's 21 vocabulary terms: decided in slice 6, with the founder.
+- Garage holds one replica today (rf1) and lost blocks on 2026-12-04. Generated images can be
+  re-rendered from their stored prompt and seed; **sketches cannot**. Default: back sketches up
+  with the database backups; the founder can accept their loss instead.
+- Cost per dream at the cheap tier: 3–6 scènes with refinements, each image about 3 calls
+  (classifier, prompt, image at $0.01), a vision read per scène, and charged 422s: about
+  $0.20 a dream.
+- The reading's vocabulary (21 terms, noyau versus hypothèse): decided in slice 6b with the
+  founder.
+- The reading as a chat overrides p1: rule C (« tu ne rédiges qu'une fois »), the announced
+  ~15 min, the question finale as the only place to write, and passer's progress bar. Recorded
+  in D37.

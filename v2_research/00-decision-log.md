@@ -896,6 +896,9 @@ table and the slices are in `vu-lecture-plan.md`.
 - Also recorded: « fin du rêve » (dreamer-v2 #13) ends the telling by the menu or a whole
   phrase, and posts a recap in the rêve fil.
 
+**Reopens p1 (D12).** The reading as a chat overrides rule C (the dreamer writes once, at the
+question finale), the announced duration and the progress bar that passer never moves back.
+
 **Rejected.** Waiting for the end of narration before any image (mockup 3b); a style chosen per
 dream; a per-scène image cap; a reading with a fixed length.
 
