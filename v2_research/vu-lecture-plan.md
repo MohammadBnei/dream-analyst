@@ -27,6 +27,23 @@ we can start testing the full end to end product".
 | V1 corpus | No automatic images; the dreamer asks per scène |
 | Viewer | A shared full-screen viewer in ukubi-ui for images **and mermaid diagrams** (one tap, full screen), **Flutter and web now** |
 
+### Who gets images (founder, 2026-12-06, after the plan)
+
+Images are costly, so they are a privilege:
+
+- **Special users**, marked by an admin (`account_setting.image_tier = special`, admin RPC,
+  logged like the moderation override), get everything above: automatic images while
+  telling, refinements, the vision read, and high quality (20 a month). **HQ is for special
+  users only.**
+- **Regular users**, those who told a dream on **8 or more different days in the last 30**
+  (rolling, checked when they ask), get **3 images a month**. Nothing is automatic: under a
+  scène with something to see, a quiet « voir cette scène · 2 ce mois-ci » offer; a tap spends
+  one and makes the cheap image (safety check and vision read included). Works on old dreams
+  too. A new version of that image, asked by the dreamer, spends another; the agent never
+  refines on its own for them, and offers no HQ.
+- **Everyone else**: no images. No offer is shown; the récit is unchanged.
+- The month is the calendar month in Paris time; unused images do not carry over.
+
 ### Lecture (the reading, M5)
 
 | Topic | Decision |
@@ -50,10 +67,10 @@ bucket, so they do not wait on the founder's infra merge (slice 0). Slice 6a can
 | --- | --- | --- | --- |
 | 0 | Venice route on llm-gateway-private for dreamer: passthrough for image generation and edits, the vision model on the chat route, private models only | infra-bootstrap (founder merges) | — |
 | 1 | Image store: S3 bucket on Garage, **per-dream** key (erasing a dream or the account deletes its keys and objects), an object tombstone and a sweeper, an authenticated fetch endpoint that streams decrypted bytes | dreamer-v2 server, infra | — |
-| 2 | Vu server: scènes flagged `wants_image` by narrate, one `image` job per dream working through flagged scènes, separate safety classifier, prompt writer, image client (binary replies, its own timeout), `scene_image` versions with their own ops, quota keys | dreamer-v2 server, proto | 1 |
+| 2 | Vu server: entitlement (special, regular with 3 a month, none) checked before any call; scènes flagged `wants_image` by narrate, one `image` job per dream working through flagged scènes, separate safety classifier, prompt writer, image client (binary replies, its own timeout), `scene_image` versions with their own ops, quota keys | dreamer-v2 server, proto | 1 |
 | 3a | ukubi-ui image viewer: one-tap full screen, takes bytes, Flutter and web | ukubi-ui | — |
 | 3b | ukubi-ui mermaid in the same viewer: web via mermaid.js, Flutter via a webview with mermaid bundled offline | ukubi-ui | 3a |
-| 4 | Vu app: image item at the scène, the four states, the abstract mark, bytes fetched on view and cached in app files (deleted on DreamErased), the image card (Appliquer / Non) and historique undo | dreamer-v2 app | 2, 3a |
+| 4 | Vu app: the « voir cette scène » offer and the count left for regular users, image item at the scène, the four states, the abstract mark, bytes fetched on view and cached in app files (deleted on DreamErased), the image card (Appliquer / Non) and historique undo | dreamer-v2 app | 2, 3a |
 | 5 | Agent sight: the image job reads the first version of each scène with vision and stores a note; relance may ask one « vu · d'après l'image » question per scène; a Say aimed at an image | dreamer-v2 server, app | 4 |
 | 6a | Lecture chat: a lecture fil on the rêve, started when the close job ends (paused if a new beat reopens the dream), and from the menu; reuses the fil reply job | dreamer-v2 server, app | — |
 | 6b | Noyaux: span anchor (beat id plus a verbatim quote, checked like D24), noyau state, four receptions, the refusal key on anchor plus symbole and the second-refusal stop | dreamer-v2 server, app | 6a |

@@ -900,6 +900,10 @@ table and the slices are in `vu-lecture-plan.md`.
 can turn image moderation off for a specific account. Sexual content involving a minor, or
 with any doubt about age, stays banned for every account.
 
+**Images are a privilege (2026-12-06, Enki).** Special users, marked by an admin, get Vu
+in full and the only high-quality images. Regular users (a dream told on 8 or more days in
+the last 30) get 3 cheap images a month, each asked for by a tap. Everyone else gets none.
+
 **Reopens p1 (D12).** The reading as a chat overrides rule C (the dreamer writes once, at the
 question finale), the announced duration and the progress bar that passer never moves back.
 
