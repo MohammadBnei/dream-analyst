@@ -913,6 +913,13 @@ dream; a per-scène image cap; a reading with a fixed length.
 **Cost accepted.** D19 asked for zero-retention terms before Vu; Venice states no retention but
 is not a signed contract, accepted for the private alpha. Dream text reaches one more vendor.
 
+**Amends D37 (2026-12-07, default the owner can reverse).** The vision read (slice 5) goes
+through OpenRouter with zero data retention, like the récit's text calls, not through the Venice
+chat route of slice 0. ZDR is forced by the server's own provider routing; the gateway's
+wildcard route adds nothing. Reason: the image is the same data class as the récit it was drawn
+from, and this path needs no infra change. Models: `google/gemma-4-31b-it`, fallback
+`qwen/qwen4-35b-a3b`, both app settings.
+
 ## 2026-12-06 · D38 — Decided: the reading is three blocks, not a chat; the agent nudges every 2–3 lines
 
 **Decided by Enki** after using the lecture chat (dreamer-v2 #16, APK 0.4.0) on a real dream: « nice to use », but the
