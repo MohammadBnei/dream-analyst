@@ -913,6 +913,14 @@ dream; a per-scène image cap; a reading with a fixed length.
 **Cost accepted.** D19 asked for zero-retention terms before Vu; Venice states no retention but
 is not a signed contract, accepted for the private alpha. Dream text reaches one more vendor.
 
+**Amends D37: veiled, not abstract (2026-12-07, Enki).** « The image d'ambiance is very wrong. We
+should just hide the part not showable but still express the dream clearly. » A hit scène is still
+drawn: only what cannot be shown (sexual act, nudity, whatever triggered the hit) is left out of
+frame, covered or implied; place, figures, objects, action and mood stay clear. A minor in such a
+scène is not drawn at all. The veiled image passes every check (safe mode, the vision read); if
+it fails, that version has no image, never a mood-only one. Hits stay sticky, so every later
+version is veiled. Existing abstract images of special accounts are redrawn once (dreamer-v2 #26).
+
 ## 2026-12-06 · D38 — Decided: the reading is three blocks, not a chat; the agent nudges every 2–3 lines
 
 **Decided by Enki** after using the lecture chat (dreamer-v2 #16, APK 0.4.0) on a real dream: « nice to use », but the
